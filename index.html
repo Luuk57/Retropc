@@ -3,10 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>INTRANET TERMINAL v2.2</title>
+<meta name="theme-color" content="#0000aa">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>INTRANET TERMINAL v2.3</title>
 <style>
   :root {
-    /* Standaard: IBM / Philips Terminal Blauw */
     --bg: #0000aa;
     --bg-panel: #000080;
     --fg: #ffffff;
@@ -19,7 +23,6 @@
     --status-fg: #000000;
   }
 
-  /* Thema: Groen Fosfor (VT100 / Monochrome) */
   body.theme-green {
     --bg: #071207;
     --bg-panel: #0a1b0a;
@@ -33,7 +36,6 @@
     --status-fg: #071207;
   }
 
-  /* Thema: Amber */
   body.theme-amber {
     --bg: #140b00;
     --bg-panel: #1f1100;
@@ -71,7 +73,6 @@
     user-select: none;
   }
 
-  /* Bovenste header-balk */
   .top-bar {
     background: var(--status-bg);
     color: var(--status-fg);
@@ -102,7 +103,6 @@
     50% { opacity: 0.35; }
   }
 
-  /* Hoofdscherm met dubbele kaderlijn */
   .terminal-frame {
     flex: 1;
     margin: 16px;
@@ -131,7 +131,6 @@
     color: var(--fg);
   }
 
-  /* Menu-items */
   .menu-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -185,7 +184,6 @@
     color: var(--highlight-fg);
   }
 
-  /* Commandoregel onderin het frame */
   .cmd-line {
     margin-top: auto;
     padding-top: 12px;
@@ -213,7 +211,6 @@
     border-color: var(--accent);
   }
 
-  /* Functietoets-balk onderaan scherm */
   .fkey-bar {
     background: var(--status-bg);
     color: var(--status-fg);
@@ -242,7 +239,10 @@
     color: var(--status-bg);
   }
 
-  /* Popup / Beheer-scherm voor nieuwe proggies */
+  .fkey-btn.hidden {
+    display: none;
+  }
+
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -325,14 +325,12 @@
 </head>
 <body>
 
-  <!-- Bovenste balk -->
   <div class="top-bar">
     <span>L. WAGT INTRANET // TERMINAL 01</span>
     <span id="fsHint" class="fs-hint" onclick="enterFullscreen()">[KLIK = VOLLEDIG SCHERM]</span>
     <span id="clock">--:--:--</span>
   </div>
 
-  <!-- Hoofdkader -->
   <div class="terminal-frame">
     <div class="header-title">
       <h1>HOOFDMENU TOEPASSINGEN</h1>
@@ -349,16 +347,15 @@
     </div>
   </div>
 
-  <!-- Functietoetsbalk -->
   <div class="fkey-bar">
     <button class="fkey-btn" onclick="openAddModal()">F2: TOEVOEGEN</button>
+    <button class="fkey-btn hidden" id="installBtn" onclick="installApp()">F3: INSTALLEREN</button>
     <button class="fkey-btn" onclick="cycleTheme()">F4: KLEUR</button>
     <button class="fkey-btn" onclick="toggleEditMode()" id="editBtn">F8: VERWIJDEREN</button>
     <button class="fkey-btn" onclick="resetDefaults()">F10: HERSTEL</button>
     <button class="fkey-btn" onclick="toggleFullscreen()">F11: VOLLEDIG</button>
   </div>
 
-  <!-- Popup om een proggie toe te voegen -->
   <div class="modal-backdrop" id="addModal">
     <div class="modal-box">
       <h2>NIEUW PROGRAMMA TOEVOEGEN</h2>
@@ -393,22 +390,36 @@
 
   const THEMES = ["", "theme-green", "theme-amber"];
   const THEME_NAMES = ["IBM BLAUW", "GROEN FOSFOR", "AMBER"];
+  const THEME_COLORS = ["#0000aa", "#071207", "#140b00"];
 
   let programs = JSON.parse(localStorage.getItem("intranet_programs")) || DEFAULT_PROGRAMS;
   let themeIndex = parseInt(localStorage.getItem("intranet_theme") || "0", 10);
   let editMode = false;
   let autoFsEnabled = localStorage.getItem("intranet_autofs") !== "false";
+  let deferredInstallPrompt = null;
 
-  /* Volledig scherm beheer */
+  function isStandaloneMode() {
+    return (
+      window.matchMedia("(display-mode: fullscreen)").matches ||
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
+  }
+
   function isFullscreen() {
     return !!(
       document.fullscreenElement ||
       document.webkitFullscreenElement ||
-      document.msFullscreenElement
+      document.msFullscreenElement ||
+      isStandaloneMode()
     );
   }
 
   function enterFullscreen() {
+    if (isStandaloneMode()) {
+      updateFsHint();
+      return;
+    }
     const el = document.documentElement;
     const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
     if (req && !isFullscreen()) {
@@ -421,7 +432,7 @@
 
   function exitFullscreen() {
     const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-    if (exit && isFullscreen()) {
+    if (exit && document.fullscreenElement) {
       const p = exit.call(document);
       if (p && typeof p.catch === "function") {
         p.catch(() => {});
@@ -430,7 +441,11 @@
   }
 
   function toggleFullscreen() {
-    if (isFullscreen()) {
+    if (isStandaloneMode()) {
+      setStatus("APP DRAAIT AL IN VOLLEDIG SCHERM");
+      return;
+    }
+    if (document.fullscreenElement) {
       autoFsEnabled = false;
       localStorage.setItem("intranet_autofs", "false");
       exitFullscreen();
@@ -452,15 +467,19 @@
     }
   }
 
-  // Probeer direct bij laden (werkt in sommige kiosk-browsers)
   window.addEventListener("load", () => {
-    if (autoFsEnabled) {
+    if (autoFsEnabled && !isStandaloneMode()) {
       enterFullscreen();
     }
     updateFsHint();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js")
+        .then(() => setStatus("SW ACTIEF - KLAAR"))
+        .catch(() => setStatus("KLAAR (GEEN SW)"));
+    }
   });
 
-  // Na een refresh: spring direct in volledig scherm bij de eerste klik/tik of toetsaanslag
   function triggerAutoFullscreen() {
     if (autoFsEnabled && !isFullscreen()) {
       enterFullscreen();
@@ -476,9 +495,35 @@
   document.addEventListener("fullscreenchange", updateFsHint);
   document.addEventListener("webkitfullscreenchange", updateFsHint);
 
-  /* Thema & Klok */
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    document.getElementById("installBtn").classList.remove("hidden");
+    setStatus("INSTALLATIE BESCHIKBAAR (F3)");
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    document.getElementById("installBtn").classList.add("hidden");
+    setStatus("TERMINAL GEINSTALLEERD");
+  });
+
+  async function installApp() {
+    if (!deferredInstallPrompt) {
+      setStatus("GEBRUIK BROWSERMENU: ZET OP START/BUREAUBLAD");
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    document.getElementById("installBtn").classList.add("hidden");
+    setStatus(choice.outcome === "accepted" ? "INSTALLATIE GESTART" : "INSTALLATIE GEANNULEERD");
+  }
+
   function applyTheme() {
     document.body.className = THEMES[themeIndex] || "";
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute("content", THEME_COLORS[themeIndex] || "#0000aa");
     setStatus("SCHERMKLEUR: " + THEME_NAMES[themeIndex]);
   }
 
@@ -499,7 +544,6 @@
     document.getElementById("clock").textContent = `${d}  ${t}`;
   }
 
-  /* Menu renderen */
   function renderMenu() {
     const list = document.getElementById("menuList");
     list.innerHTML = "";
@@ -611,7 +655,6 @@
     }
   }
 
-  // Toetsenbord-sneltoetsen
   document.addEventListener("keydown", (e) => {
     const modalOpen = document.getElementById("addModal").classList.contains("open");
     if (modalOpen) {
@@ -620,13 +663,13 @@
     }
     if (e.key === "Enter") executeCommand();
     if (e.key === "F2") { e.preventDefault(); openAddModal(); }
+    if (e.key === "F3") { e.preventDefault(); installApp(); }
     if (e.key === "F4") { e.preventDefault(); cycleTheme(); }
     if (e.key === "F8") { e.preventDefault(); toggleEditMode(); }
     if (e.key === "F10") { e.preventDefault(); resetDefaults(); }
     if (e.key === "F11") { e.preventDefault(); toggleFullscreen(); }
   });
 
-  // Start
   applyTheme();
   renderMenu();
   updateClock();
