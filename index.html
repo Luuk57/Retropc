@@ -2,209 +2,273 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0000aa">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#090d16">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>L. WAGT INTRANET // MIJNWINDOWS</title>
+<title>Locater — Kies modus</title>
 <style>
   :root {
-    --bg: #0000aa; --panel: #000080; --fg: #ffffff; --accent: #ffff55;
-    --border: #55ffff; --hi-bg: #55ffff; --hi-fg: #000080; --muted: #bbbbbb;
-    --bar: #aaaaaa; --bar-fg: #000000;
+    --bg: #090d16;
+    --card: #121b2f;
+    --card-hover: #1a2742;
+    --border: rgba(148, 163, 184, 0.2);
+    --fg: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --radius: 22px;
   }
-  body.theme-green {
-    --bg: #071207; --panel: #0d1f0d; --fg: #33ff66; --accent: #aaffbb;
-    --border: #22aa44; --hi-bg: #33ff66; --hi-fg: #071207; --muted: #7bc48b;
-    --bar: #33ff66; --bar-fg: #071207;
-  }
-  body.theme-amber {
-    --bg: #140b00; --panel: #1f1100; --fg: #ffb000; --accent: #ffe066;
-    --border: #cc8800; --hi-bg: #ffb000; --hi-fg: #140b00; --muted: #b88a3d;
-    --bar: #ffb000; --bar-fg: #140b00;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; min-height: 100vh; background: var(--bg); color: var(--fg); font-family: "Courier New", Courier, monospace; }
-  body { display: flex; flex-direction: column; font-size: 18px; }
 
-  .topbar {
-    background: var(--bar); color: var(--bar-fg); padding: 8px 14px; font-weight: bold;
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    border-bottom: 2px solid var(--border);
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #13203d 0%, var(--bg) 60%);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px;
   }
-  .frame {
-    flex: 1; margin: 14px; padding: 16px; border: 4px double var(--border);
-    background: var(--panel); display: flex; flex-direction: column; gap: 14px;
+
+  .wrap {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
-  .box { background: var(--bg); border: 2px solid var(--border); padding: 12px; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
-  .btn {
-    padding: 10px 14px; background: var(--bg); color: var(--fg); border: 2px solid var(--border);
-    font-family: inherit; font-size: 1rem; font-weight: bold; cursor: pointer;
+
+  header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
-  .btn:hover { background: var(--hi-bg); color: var(--hi-fg); }
-  input, textarea {
-    background: var(--bg); color: var(--fg); border: 2px solid var(--border);
-    padding: 8px 10px; font-family: inherit; font-size: 1rem;
+
+  .badge {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
-  textarea { width: 100%; min-height: 180px; resize: vertical; }
-  .muted { color: var(--muted); font-size: 0.9rem; }
-  .fkey-bar {
-    background: var(--bar); color: var(--bar-fg); padding: 8px 12px;
-    display: flex; gap: 8px; flex-wrap: wrap; border-top: 2px solid var(--border);
+
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 10px var(--ok);
   }
-  .fkey {
-    background: transparent; color: var(--bar-fg); border: 2px solid var(--bar-fg);
-    padding: 4px 10px; font-family: inherit; font-weight: bold; cursor: pointer;
+
+  h1 {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
   }
-  .fkey:hover { background: var(--bar-fg); color: var(--bar); }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .choice {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    text-decoration: none;
+    color: var(--fg);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    cursor: pointer;
+  }
+
+  .choice:hover {
+    transform: translateY(-3px);
+    background: var(--card-hover);
+    border-color: var(--accent);
+  }
+
+  .choice:active { transform: scale(0.99); }
+
+  .icon-box {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #090d16;
+  }
+
+  .icon-rx { background: linear-gradient(135deg, #38bdf8, #818cf8); }
+  .icon-tx { background: linear-gradient(135deg, #22c55e, #38bdf8); }
+
+  .choice h2 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .choice p {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--accent);
+  }
+
+  .footer-bar {
+    background: rgba(18, 27, 47, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .btn-reset {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-reset:hover { color: var(--fg); border-color: var(--accent); }
 </style>
 </head>
 <body>
 
-  <div class="topbar">
-    <span>L. WAGT INTRANET // MIJNWINDOWS</span>
-    <span id="fbStatus">FB: VERBINDEN...</span>
-    <span id="clock">--:--:--</span>
-  </div>
+<div class="wrap">
+  <header>
+    <div class="badge"><span class="dot"></span> Locater Hub</div>
+    <h1>Kies apparaatmodus</h1>
+    <p>Selecteer hoe dit apparaat wordt gebruikt binnen jouw Firebase-netwerk.</p>
+  </header>
 
-  <div class="frame">
-    <div class="box">
-      <div class="row" style="justify-content:space-between;">
-        <strong>FIREBASE DATA (mijnwindows)</strong>
-        <span class="muted" id="lastSync">Nog niet gesynchroniseerd</span>
+  <main class="grid">
+    <a class="choice" href="./locater-ontvanger.html" onclick="rememberRole('receiver')">
+      <div>
+        <div class="icon-box icon-rx">RX</div>
+        <h2 style="margin-top:14px;">Ontvanger</h2>
+        <p>Voor de <strong>tablet</strong>. Bekijkt meerdere telefoons tegelijk op de kaart met hun tag, status en snelheid.</p>
       </div>
-      <div class="row">
-        <input id="fbPath" value="l_wagt/terminal_data" style="width:260px;">
-        <input id="fbAuth" placeholder="Auth token / secret (optioneel)" style="flex:1; min-width:220px;">
-        <button class="btn" onclick="saveConfig()">BEWAAR</button>
+      <div class="cta"><span>Open Ontvanger</span><span>&rarr;</span></div>
+    </a>
+
+    <a class="choice" href="./locater-zender.html" onclick="rememberRole('sender')">
+      <div>
+        <div class="icon-box icon-tx">TX</div>
+        <h2 style="margin-top:14px;">Zender</h2>
+        <p>Voor de <strong>telefoon</strong>. Stuurt live GPS-locatie met eigen tag en kleur naar de ontvanger.</p>
       </div>
-      <textarea id="dataArea" placeholder='{"notitie":"..."}'></textarea>
-      <div class="row" style="margin-top:8px;">
-        <button class="btn" onclick="pullData()">DOWNLOAD (FB -&gt; SCHERM)</button>
-        <button class="btn" onclick="pushData()">UPLOAD (SCHERM -&gt; FB)</button>
-      </div>
-      <div class="muted" id="msg">Klaar.</div>
+      <div class="cta"><span>Open Zender</span><span>&rarr;</span></div>
+    </a>
+  </main>
+
+  <div class="footer-bar">
+    <label class="toggle">
+      <input type="checkbox" id="autoRedirect">
+      <span>Laatste keuze automatisch openen</span>
+    </label>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span id="savedRole">Geen keuze opgeslagen</span>
+      <button class="btn-reset" onclick="clearRole()">Wis</button>
     </div>
   </div>
-
-  <div class="fkey-bar">
-    <button class="fkey" onclick="pullData()">F5: SYNC</button>
-    <button class="fkey" onclick="cycleTheme()">F4: KLEUR</button>
-    <button class="fkey" onclick="toggleFs()">F11: VOLLEDIG</button>
-  </div>
+</div>
 
 <script>
-  const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
-    authDomain: "mijnwindows.firebaseapp.com",
-    databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "mijnwindows",
-    storageBucket: "mijnwindows.firebasestorage.app",
-    messagingSenderId: "252947278224",
-    appId: "1:252947278224:web:fe17c9399bab86817bab15"
+  const ROLE_KEY = "locater_role";
+  const AUTO_KEY = "locater_auto_redirect";
+  const ROUTES = {
+    receiver: "./locater-ontvanger.html",
+    sender: "./locater-zender.html"
   };
 
-  const THEMES = ["", "theme-green", "theme-amber"];
-  let themeIdx = parseInt(localStorage.getItem("mw_theme") || "0", 10);
-  let cfg = JSON.parse(localStorage.getItem("mw_fb_cfg") || '{"path":"l_wagt/terminal_data","auth":""}');
+  const autoCheckbox = document.getElementById("autoRedirect");
+  const savedRoleEl = document.getElementById("savedRole");
 
-  function endpoint() {
-    const base = FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
-    const path = (cfg.path || "l_wagt/terminal_data").replace(/^\/+|\/+$/g, "");
-    const q = cfg.auth ? `?auth=${encodeURIComponent(cfg.auth)}` : "";
-    return `${base}/${path}.json${q}`;
+  function updateUi() {
+    const role = localStorage.getItem(ROLE_KEY);
+    const auto = localStorage.getItem(AUTO_KEY) === "1";
+    autoCheckbox.checked = auto;
+
+    if (role === "receiver") savedRoleEl.textContent = "Laatst: Ontvanger";
+    else if (role === "sender") savedRoleEl.textContent = "Laatst: Zender";
+    else savedRoleEl.textContent = "Geen keuze opgeslagen";
   }
 
-  function setMsg(t) { document.getElementById("msg").textContent = t; }
-
-  function saveConfig() {
-    cfg.path = document.getElementById("fbPath").value.trim() || "l_wagt/terminal_data";
-    cfg.auth = document.getElementById("fbAuth").value.trim();
-    localStorage.setItem("mw_fb_cfg", JSON.stringify(cfg));
-    setMsg("Pad/auth opgeslagen.");
+  function rememberRole(role) {
+    localStorage.setItem(ROLE_KEY, role);
   }
 
-  async function pullData() {
-    try {
-      const res = await fetch(endpoint());
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = await res.json();
-      const txt = JSON.stringify(data ?? {}, null, 2);
-      document.getElementById("dataArea").value = txt;
-      localStorage.setItem("mw_cache", txt);
-      document.getElementById("fbStatus").textContent = "FB: VERBONDEN";
-      document.getElementById("lastSync").textContent = "Sync: " + new Date().toLocaleTimeString("nl-NL");
-      setMsg("Data opgehaald uit mijnwindows.");
-    } catch (e) {
-      document.getElementById("fbStatus").textContent = "FB: FOUT";
-      const cached = localStorage.getItem("mw_cache");
-      if (cached && !document.getElementById("dataArea").value) {
-        document.getElementById("dataArea").value = cached;
-      }
-      setMsg("Download mislukt: " + e.message);
-    }
+  function clearRole() {
+    localStorage.removeItem(ROLE_KEY);
+    localStorage.removeItem(AUTO_KEY);
+    updateUi();
   }
 
-  async function pushData() {
-    const raw = document.getElementById("dataArea").value.trim() || "{}";
-    let payload;
-    try {
-      payload = JSON.parse(raw);
-    } catch {
-      payload = { text: raw, updatedAt: new Date().toISOString() };
-    }
-    try {
-      const res = await fetch(endpoint(), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      localStorage.setItem("mw_cache", JSON.stringify(payload, null, 2));
-      document.getElementById("fbStatus").textContent = "FB: VERBONDEN";
-      document.getElementById("lastSync").textContent = "Sync: " + new Date().toLocaleTimeString("nl-NL");
-      setMsg("Data weggeschreven naar mijnwindows.");
-    } catch (e) {
-      document.getElementById("fbStatus").textContent = "FB: FOUT";
-      setMsg("Upload mislukt: " + e.message);
-    }
-  }
-
-  function applyTheme() { document.body.className = THEMES[themeIdx] || ""; }
-  function cycleTheme() {
-    themeIdx = (themeIdx + 1) % THEMES.length;
-    localStorage.setItem("mw_theme", String(themeIdx));
-    applyTheme();
-  }
-  function toggleFs() {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
-    else document.exitFullscreen?.().catch(()=>{});
-  }
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "F5") { e.preventDefault(); pullData(); }
-    if (e.key === "F4") { e.preventDefault(); cycleTheme(); }
-    if (e.key === "F11") { e.preventDefault(); toggleFs(); }
+  autoCheckbox.addEventListener("change", () => {
+    localStorage.setItem(AUTO_KEY, autoCheckbox.checked ? "1" : "0");
   });
 
-  document.addEventListener("pointerdown", () => {
-    if (!document.fullscreenElement && !window.matchMedia("(display-mode: fullscreen)").matches) {
-      document.documentElement.requestFullscreen?.().catch(()=>{});
-    }
-  }, { passive: true });
+  // Als auto-doorsturing aanstaat en ?menu=1 niet in de URL staat, direct doorsturen
+  const params = new URLSearchParams(window.location.search);
+  const role = localStorage.getItem(ROLE_KEY);
+  const auto = localStorage.getItem(AUTO_KEY) === "1";
 
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
-  setInterval(() => {
-    const n = new Date();
-    document.getElementById("clock").textContent = `${n.toLocaleDateString("nl-NL")} ${n.toLocaleTimeString("nl-NL",{hour12:false})}`;
-  }, 1000);
-
-  document.getElementById("fbPath").value = cfg.path || "l_wagt/terminal_data";
-  document.getElementById("fbAuth").value = cfg.auth || "";
-  applyTheme();
-  pullData();
+  if (auto && role && ROUTES[role] && params.get("menu") !== "1") {
+    window.location.replace(ROUTES[role]);
+  } else {
+    updateUi();
+  }
 </script>
 </body>
 </html>
