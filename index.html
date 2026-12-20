@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTRANET TERMINAL v2.1</title>
+<style>
+  :root {
+    /* Standaard: IBM / Philips Terminal Blauw */
+    --bg: #0000aa;
+    --bg-panel: #000080;
+    --fg: #ffffff;
+    --accent: #ffff55;
+    --border: #55ffff;
+    --highlight-bg: #55ffff;
+    --highlight-fg: #000080;
+    --muted: #aaaaaa;
+    --status-bg: #aaaaaa;
+    --status-fg: #000000;
+  }
+
+  /* Thema: Groen Fosfor (VT100 / Monochrome) */
+  body.theme-green {
+    --bg: #071207;
+    --bg-panel: #0a1b0a;
+    --fg: #33ff66;
+    --accent: #aaffbb;
+    --border: #22aa44;
+    --highlight-bg: #33ff66;
+    --highlight-fg: #071207;
+    --muted: #1d8a39;
+    --status-bg: #33ff66;
+    --status-fg: #071207;
+  }
+
+  /* Thema: Amber */
+  body.theme-amber {
+    --bg: #140b00;
+    --bg-panel: #1f1100;
+    --fg: #ffb000;
+    --accent: #ffe066;
+    --border: #cc8800;
+    --highlight-bg: #ffb000;
+    --highlight-fg: #140b00;
+    --muted: #996600;
+    --status-bg: #ffb000;
+    --status-fg: #140b00;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: "Courier New", Courier, monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 20px;
+    line-height: 1.4;
+    user-select: none;
+  }
+
+  /* Bovenste header-balk */
+  .top-bar {
+    background: var(--status-bg);
+    color: var(--status-fg);
+    padding: 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+    border-bottom: 2px solid var(--border);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Hoofdscherm met dubbele kaderlijn */
+  .terminal-frame {
+    flex: 1;
+    margin: 16px;
+    padding: 16px;
+    border: 4px double var(--border);
+    background: var(--bg-panel);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header-title {
+    text-align: center;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  .header-title h1 {
+    font-size: 1.5rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .header-title p {
+    font-size: 0.95rem;
+    color: var(--fg);
+  }
+
+  /* Menu-items */
+  .menu-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 1.15rem;
+    font-weight: bold;
+    transition: background 0.1s;
+  }
+
+  .menu-item:hover,
+  .menu-item:focus,
+  .menu-item.active {
+    background: var(--highlight-bg);
+    color: var(--highlight-fg);
+    outline: none;
+  }
+
+  .menu-item .key-badge {
+    color: var(--accent);
+    min-width: 42px;
+  }
+
+  .menu-item:hover .key-badge,
+  .menu-item:focus .key-badge,
+  .menu-item.active .key-badge {
+    color: var(--highlight-fg);
+  }
+
+  .menu-item .desc {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: normal;
+    color: var(--muted);
+  }
+
+  .menu-item:hover .desc,
+  .menu-item:focus .desc {
+    color: var(--highlight-fg);
+  }
+
+  /* Commandoregel onderin het frame */
+  .cmd-line {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cmd-input {
+    background: var(--bg);
+    color: var(--accent);
+    border: 2px solid var(--border);
+    font-family: inherit;
+    font-size: 1.1rem;
+    padding: 6px 10px;
+    width: 140px;
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+
+  .cmd-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* Functietoets-balk onderaan scherm */
+  .fkey-bar {
+    background: var(--status-bg);
+    color: var(--status-fg);
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-top: 2px solid var(--border);
+    font-size: 0.95rem;
+    font-weight: bold;
+  }
+
+  .fkey-btn {
+    background: transparent;
+    border: 2px solid var(--status-fg);
+    color: var(--status-fg);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: bold;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+
+  .fkey-btn:hover {
+    background: var(--status-fg);
+    color: var(--status-bg);
+  }
+
+  /* Popup / Beheer-scherm voor nieuwe proggies */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--bg-panel);
+    border: 4px double var(--border);
+    padding: 20px;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .modal-box h2 {
+    color: var(--accent);
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 6px;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: bold;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 8px;
+    background: var(--bg);
+    color: var(--fg);
+    border: 2px solid var(--border);
+    font-family: inherit;
+    font-size: 1rem;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+  }
+
+  .btn:hover {
+    background: var(--highlight-bg);
+    color: var(--highlight-fg);
+  }
+
+  .status-msg {
+    color: var(--accent);
+    margin-left: 10px;
+    font-size: 0.95rem;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Bovenste balk -->
+  <div class="top-bar">
+    <span>L. WAGT INTRANET // TERMINAL 01</span>
+    <span id="clock">--:--:--</span>
+  </div>
+
+  <!-- Hoofdkader -->
+  <div class="terminal-frame">
+    <div class="header-title">
+      <h1>HOOFDMENU TOEPASSINGEN</h1>
+      <p>Kies een nummer, druk op de toets of tik op een programma</p>
+    </div>
+
+    <div class="menu-list" id="menuList"></div>
+
+    <div class="cmd-line">
+      <span>OPTIE &gt;</span>
+      <input type="text" id="cmdInput" class="cmd-input" maxlength="10" placeholder="1..9" autocomplete="off">
+      <button class="btn" onclick="executeCommand()">START (ENTER)</button>
+      <span class="status-msg" id="statusMsg">KLAAR</span>
+    </div>
+  </div>
+
+  <!-- Functietoetsbalk -->
+  <div class="fkey-bar">
+    <button class="fkey-btn" onclick="openAddModal()">F2: TOEVOEGEN</button>
+    <button class="fkey-btn" onclick="cycleTheme()">F4: KLEUR</button>
+    <button class="fkey-btn" onclick="toggleEditMode()" id="editBtn">F8: VERWIJDEREN</button>
+    <button class="fkey-btn" onclick="resetDefaults()">F10: HERSTEL</button>
+  </div>
+
+  <!-- Popup om een proggie toe te voegen -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal-box">
+      <h2>NIEUW PROGRAMMA TOEVOEGEN</h2>
+      <div class="form-group">
+        <label for="progName">Naam van het proggie:</label>
+        <input type="text" id="progName" placeholder="Bijv. Urenregistratie">
+      </div>
+      <div class="form-group">
+        <label for="progDesc">Korte omschrijving:</label>
+        <input type="text" id="progDesc" placeholder="Bijv. Google Sheet overzicht">
+      </div>
+      <div class="form-group">
+        <label for="progUrl">Link / URL (https://...):</label>
+        <input type="text" id="progUrl" placeholder="https://docs.google.com/...">
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeAddModal()">ANNULEER (ESC)</button>
+        <button class="btn" onclick="saveProgram()">OPSLAAN</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const DEFAULT_PROGRAMS = [
+    { name: "GOOGLE SHEETS", desc: "Overzichten en tabellen", url: "https://sheets.google.com" },
+    { name: "GOOGLE DRIVE", desc: "Archief en bestanden", url: "https://drive.google.com" },
+    { name: "GMAIL", desc: "Interne post en berichten", url: "https://mail.google.com" },
+    { name: "AGENDA", desc: "Planning en afspraken", url: "https://calendar.google.com" },
+    { name: "NOTITIES", desc: "Google Keep kladblok", url: "https://keep.google.com" },
+    { name: "REKENMACHINE", desc: "Snel rekenen / web", url: "https://www.google.com/search?q=calculator" }
+  ];
+
+  const THEMES = ["", "theme-green", "theme-amber"];
+  const THEME_NAMES = ["IBM BLAUW", "GROEN FOSFOR", "AMBER"];
+
+  let programs = JSON.parse(localStorage.getItem("intranet_programs")) || DEFAULT_PROGRAMS;
+  let themeIndex = parseInt(localStorage.getItem("intranet_theme") || "0", 10);
+  let editMode = false;
+
+  function applyTheme() {
+    document.body.className = THEMES[themeIndex] || "";
+    setStatus("SCHERMKLEUR: " + THEME_NAMES[themeIndex]);
+  }
+
+  function cycleTheme() {
+    themeIndex = (themeIndex + 1) % THEMES.length;
+    localStorage.setItem("intranet_theme", themeIndex);
+    applyTheme();
+  }
+
+  function setStatus(msg) {
+    document.getElementById("statusMsg").textContent = msg;
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const d = now.toLocaleDateString("nl-NL");
+    const t = now.toLocaleTimeString("nl-NL", { hour12: false });
+    document.getElementById("clock").textContent = `${d}  ${t}`;
+  }
+
+  function renderMenu() {
+    const list = document.getElementById("menuList");
+    list.innerHTML = "";
+
+    programs.forEach((prog, idx) => {
+      const num = idx + 1;
+      const el = document.createElement("div");
+      el.className = "menu-item";
+      el.tabIndex = 0;
+
+      if (editMode) {
+        el.innerHTML = `
+          <span class="key-badge">[X]</span>
+          <div>
+            <div>${prog.name}</div>
+            <span class="desc">Klik om te verwijderen</span>
+          </div>
+        `;
+        el.onclick = () => deleteProgram(idx);
+      } else {
+        el.innerHTML = `
+          <span class="key-badge">[${num}]</span>
+          <div>
+            <div>${prog.name}</div>
+            <span class="desc">${prog.desc || ""}</span>
+          </div>
+        `;
+        el.onclick = () => launchProgram(prog);
+      }
+
+      list.appendChild(el);
+    });
+  }
+
+  function launchProgram(prog) {
+    setStatus("STARTEN: " + prog.name + "...");
+    window.open(prog.url, "_blank");
+  }
+
+  function executeCommand() {
+    const input = document.getElementById("cmdInput");
+    const val = input.value.trim();
+    input.value = "";
+
+    const num = parseInt(val, 10);
+    if (!isNaN(num) && num >= 1 && num <= programs.length) {
+      launchProgram(programs[num - 1]);
+    } else if (val.toUpperCase() === "KLEUR") {
+      cycleTheme();
+    } else if (val !== "") {
+      setStatus("ONBEKENDE OPTIE: " + val);
+    }
+  }
+
+  function openAddModal() {
+    document.getElementById("addModal").classList.add("open");
+    document.getElementById("progName").focus();
+  }
+
+  function closeAddModal() {
+    document.getElementById("addModal").classList.remove("open");
+    document.getElementById("progName").value = "";
+    document.getElementById("progDesc").value = "";
+    document.getElementById("progUrl").value = "";
+  }
+
+  function saveProgram() {
+    const name = document.getElementById("progName").value.trim().toUpperCase();
+    const desc = document.getElementById("progDesc").value.trim();
+    let url = document.getElementById("progUrl").value.trim();
+
+    if (!name || !url) {
+      setStatus("VUL NAAM EN LINK IN");
+      return;
+    }
+    if (!/^https?:\/\//i.test(url)) {
+      url = "https://" + url;
+    }
+
+    programs.push({ name, desc, url });
+    localStorage.setItem("intranet_programs", JSON.stringify(programs));
+    renderMenu();
+    closeAddModal();
+    setStatus("TOEGEVOEGD: " + name);
+  }
+
+  function toggleEditMode() {
+    editMode = !editMode;
+    document.getElementById("editBtn").textContent = editMode ? "F8: KLAAR" : "F8: VERWIJDEREN";
+    setStatus(editMode ? "KLIK OP EEN ITEM OM TE VERWIJDEREN" : "KLAAR");
+    renderMenu();
+  }
+
+  function deleteProgram(idx) {
+    const removed = programs.splice(idx, 1)[0];
+    localStorage.setItem("intranet_programs", JSON.stringify(programs));
+    renderMenu();
+    setStatus("VERWIJDERD: " + removed.name);
+  }
+
+  function resetDefaults() {
+    if (confirm("Standaardmenu terugzetten?")) {
+      programs = [...DEFAULT_PROGRAMS];
+      localStorage.setItem("intranet_programs", JSON.stringify(programs));
+      editMode = false;
+      document.getElementById("editBtn").textContent = "F8: VERWIJDEREN";
+      renderMenu();
+      setStatus("STANDAARDMENU HERSTELD");
+    }
+  }
+
+  // Toetsenbord-sneltoetsen (F2, F4, F8, F10, Enter, Esc)
+  document.addEventListener("keydown", (e) => {
+    const modalOpen = document.getElementById("addModal").classList.contains("open");
+    if (modalOpen) {
+      if (e.key === "Escape") closeAddModal();
+      return;
+    }
+    if (e.key === "Enter") executeCommand();
+    if (e.key === "F2") { e.preventDefault(); openAddModal(); }
+    if (e.key === "F4") { e.preventDefault(); cycleTheme(); }
+    if (e.key === "F8") { e.preventDefault(); toggleEditMode(); }
+    if (e.key === "F10") { e.preventDefault(); resetDefaults(); }
+  });
+
+  // Start
+  applyTheme();
+  renderMenu();
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
