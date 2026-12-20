@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#090d16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Locater — Zender (Telefoon)</title>
+<style>
+  :root {
+    --bg: #090d16;
+    --card: #121b2f;
+    --border: rgba(148, 163, 184, 0.2);
+    --fg: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --off: #ef4444;
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #13203d 0%, var(--bg) 55%);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  .wrap {
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 22px 18px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .title h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .title p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .badge.live {
+    background: rgba(34, 197, 94, 0.16);
+    color: var(--ok);
+    border-color: rgba(34, 197, 94, 0.45);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  input[type="text"], select {
+    width: 100%;
+    background: #0b1222;
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    outline: none;
+  }
+
+  input[type="text"]:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  .colors {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .color-dot {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: transform 0.12s ease;
+  }
+  .color-dot.active {
+    border-color: #ffffff;
+    transform: scale(1.12);
+  }
+
+  .big-btn {
+    width: 100%;
+    border: none;
+    border-radius: 16px;
+    padding: 18px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: #090d16;
+    background: linear-gradient(135deg, #38bdf8, #22c55e);
+    box-shadow: 0 10px 26px rgba(56, 189, 248, 0.28);
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+
+  .big-btn:active { transform: scale(0.98); }
+
+  .big-btn.stop {
+    background: linear-gradient(135deg, #ef4444, #f97316);
+    color: #ffffff;
+    box-shadow: 0 10px 26px rgba(239, 68, 68, 0.28);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat {
+    background: #0b1222;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .stat span {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .stat strong {
+    font-size: 0.98rem;
+    color: var(--fg);
+  }
+
+  .hint {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="title">
+      <h1>Locater</h1>
+      <p>Zender &bull; Telefoon</p>
+    </div>
+    <div class="badge" id="statusBadge">UIT</div>
+  </header>
+
+  <div class="card">
+    <div>
+      <label for="tagInput">Tag / Naam van deze telefoon</label>
+      <input type="text" id="tagInput" placeholder="Bijv. Luuk, Auto, Telefoon 2" maxlength="24">
+    </div>
+
+    <div>
+      <label>Tag-kleur op tabletkaart</label>
+      <div class="colors" id="colorPicker"></div>
+    </div>
+
+    <div>
+      <label for="intervalSelect">Zend-interval</label>
+      <select id="intervalSelect">
+        <option value="3000">Elke 3 seconden (Live)</option>
+        <option value="5000" selected>Elke 5 seconden (Aanrader)</option>
+        <option value="10000">Elke 10 seconden (Spaarzaam)</option>
+      </select>
+    </div>
+
+    <button class="big-btn" id="toggleBtn" onclick="toggleSending()">Start zenden</button>
+  </div>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat">
+        <span>Breedtegraad (Lat)</span>
+        <strong id="latVal">--</strong>
+      </div>
+      <div class="stat">
+        <span>Lengtegraad (Lng)</span>
+        <strong id="lngVal">--</strong>
+      </div>
+      <div class="stat">
+        <span>Nauwkeurigheid</span>
+        <strong id="accVal">--</strong>
+      </div>
+      <div class="stat">
+        <span>Laatste verzending</span>
+        <strong id="lastVal">--:--:--</strong>
+      </div>
+    </div>
+    <div class="hint" id="msgBox">
+      Elke telefoon krijgt een uniek ID en stuurt zijn eigen tag mee naar de ontvanger op de tablet.
+    </div>
+  </div>
+</div>
+
+<script>
+  const FIREBASE_DB_URL = "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app";
+  const DB_PATH = "locater/devices";
+  const COLORS = ["#38bdf8", "#22c55e", "#f59e0b", "#a78bfa", "#fb7185", "#2dd4bf"];
+
+  // Uniek toestel-ID zodat meerdere telefoons nooit elkaar overschrijven
+  let deviceId = localStorage.getItem("locater_device_id");
+  if (!deviceId) {
+    deviceId = "tel_" + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem("locater_device_id", deviceId);
+  }
+
+  let selectedColor = localStorage.getItem("locater_color") || COLORS[0];
+  let sending = false;
+  let watchId = null;
+  let sendTimer = null;
+  let latestPos = null;
+  let wakeLock = null;
+
+  // Tag laden
+  const tagInput = document.getElementById("tagInput");
+  tagInput.value = localStorage.getItem("locater_tag") || "Telefoon";
+  tagInput.addEventListener("input", () => {
+    localStorage.setItem("locater_tag", tagInput.value.trim() || "Telefoon");
+  });
+
+  // Kleurkiezer bouwen
+  const colorPicker = document.getElementById("colorPicker");
+  COLORS.forEach(c => {
+    const d = document.createElement("div");
+    d.className = "color-dot" + (c === selectedColor ? " active" : "");
+    d.style.background = c;
+    d.onclick = () => {
+      selectedColor = c;
+      localStorage.setItem("locater_color", c);
+      document.querySelectorAll(".color-dot").forEach(el => el.classList.remove("active"));
+      d.classList.add("active");
+    };
+    colorPicker.appendChild(d);
+  });
+
+  function setMsg(text) {
+    document.getElementById("msgBox").textContent = text;
+  }
+
+  async function sendToFirebase() {
+    if (!latestPos) return;
+    const tag = (tagInput.value.trim() || "Telefoon").slice(0, 24);
+    const payload = {
+      id: deviceId,
+      tag,
+      color: selectedColor,
+      lat: latestPos.coords.latitude,
+      lng: latestPos.coords.longitude,
+      accuracy: latestPos.coords.accuracy || 0,
+      speed: latestPos.coords.speed || 0,
+      updatedAt: Date.now()
+    };
+
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/${DB_PATH}/${encodeURIComponent(deviceId)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      document.getElementById("lastVal").textContent =
+        new Date().toLocaleTimeString("nl-NL", { hour12: false });
+      setMsg(`Tag "${tag}" succesvol verzonden.`);
+    } catch (err) {
+      setMsg("Fout bij verzenden: " + err.message);
+    }
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ("wakeLock" in navigator) {
+        wakeLock = await navigator.wakeLock.request("screen");
+      }
+    } catch (e) {}
+  }
+
+  function releaseWakeLock() {
+    if (wakeLock) {
+      wakeLock.release().catch(() => {});
+      wakeLock = null;
+    }
+  }
+
+  function toggleSending() {
+    const btn = document.getElementById("toggleBtn");
+    const badge = document.getElementById("statusBadge");
+
+    if (sending) {
+      sending = false;
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      if (sendTimer) clearInterval(sendTimer);
+      watchId = null;
+      sendTimer = null;
+      releaseWakeLock();
+
+      btn.textContent = "Start zenden";
+      btn.classList.remove("stop");
+      badge.textContent = "UIT";
+      badge.classList.remove("live");
+      setMsg("Verzenden gestopt.");
+      return;
+    }
+
+    if (!("geolocation" in navigator)) {
+      setMsg("GPS wordt niet ondersteund door deze browser.");
+      return;
+    }
+
+    sending = true;
+    btn.textContent = "Stop zenden";
+    btn.classList.add("stop");
+    badge.textContent = "LIVE";
+    badge.classList.add("live");
+    setMsg("GPS-signaal zoeken...");
+    requestWakeLock();
+
+    watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        latestPos = pos;
+        document.getElementById("latVal").textContent = pos.coords.latitude.toFixed(5);
+        document.getElementById("lngVal").textContent = pos.coords.longitude.toFixed(5);
+        document.getElementById("accVal").textContent = `±${Math.round(pos.coords.accuracy)} m`;
+        sendToFirebase();
+      },
+      (err) => {
+        setMsg("GPS-fout: " + err.message);
+      },
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+    );
+
+    const ms = parseInt(document.getElementById("intervalSelect").value, 10) || 5000;
+    sendTimer = setInterval(sendToFirebase, ms);
+  }
+</script>
+</body>
+</html>
