@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#090d16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Locater — Ontvanger (Tablet)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --bg: #090d16;
+    --panel: rgba(15, 23, 42, 0.88);
+    --card: #131c31;
+    --card-hover: #1b2845;
+    --border: rgba(148, 163, 184, 0.18);
+    --fg: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --off: #ef4444;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    width: 100%;
+    height: 100vh;
+  }
+
+  @media (max-width: 820px) {
+    .app {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 44vh;
+    }
+    .sidebar { order: 2; border-right: none; border-top: 1px solid var(--border); }
+    .map-wrap { order: 1; }
+  }
+
+  /* Zijpaneel */
+  .sidebar {
+    background: var(--panel);
+    backdrop-filter: blur(16px);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 500;
+  }
+
+  .brand {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 14px var(--accent);
+  }
+
+  .brand h1 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .brand span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.14);
+    color: var(--ok);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    white-space: nowrap;
+  }
+
+  .pill.err {
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--off);
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+
+  .toolbar {
+    padding: 12px 16px;
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .btn {
+    flex: 1;
+    background: var(--card);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn:hover { background: var(--card-hover); border-color: var(--accent); }
+  .btn.primary { background: rgba(56, 189, 248, 0.16); color: var(--accent); border-color: rgba(56, 189, 248, 0.4); }
+
+  .device-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 36px 16px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .device-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+  }
+
+  .device-card:hover {
+    background: var(--card-hover);
+    transform: translateY(-1px);
+  }
+
+  .device-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+  }
+
+  .dc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .dc-tag-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dc-avatar {
+    width: 36px; height: 36px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1rem; color: #090d16;
+  }
+
+  .dc-tag {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  .dc-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    display: inline-block; margin-right: 5px;
+  }
+
+  .dc-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: rgba(9, 13, 22, 0.45);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+
+  .dc-meta strong { color: var(--fg); font-weight: 600; }
+
+  .dc-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+
+  .del-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 0.75rem;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .del-btn:hover { color: var(--off); background: rgba(239, 68, 68, 0.12); }
+
+  /* Kaart */
+  .map-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  #map {
+    width: 100%;
+    height: 100%;
+    background: #0b1120;
+  }
+
+  .map-overlay {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 600;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .float-chip {
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .float-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .custom-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -100%);
+  }
+
+  .marker-label {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 13px;
+    color: #090d16;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    border: 2px solid #ffffff;
+  }
+
+  .marker-pin {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    margin-top: -4px;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+  }
+
+  .footer-info {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Zijpaneel met actieve telefoons & tags -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title">
+        <div class="logo-dot"></div>
+        <div>
+          <h1>Locater</h1>
+          <span>Ontvanger &bull; Tablet</span>
+        </div>
+      </div>
+      <div class="pill" id="connPill">VERBINDEN</div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn primary" onclick="fitAllDevices()">Toon alle</button>
+      <button class="btn" onclick="fetchDevices()">Ververs</button>
+      <button class="btn" onclick="toggleFullscreen()">Volledig</button>
+    </div>
+
+    <div class="device-list" id="deviceList">
+      <div class="empty">
+        Wachten op signalen van telefoons...<br><br>
+        Open <strong>locater-zender.html</strong> op een telefoon en tik op <strong>Start zenden</strong>.
+      </div>
+    </div>
+
+    <div class="footer-info">
+      <span id="deviceCount">0 apparaten</span>
+      <span id="lastUpdate">--:--:--</span>
+    </div>
+  </aside>
+
+  <!-- Live Kaart -->
+  <main class="map-wrap">
+    <div id="map"></div>
+    <div class="map-overlay">
+      <button class="float-chip" id="followBtn" onclick="toggleFollow()">Volg selectie: AAN</button>
+    </div>
+  </main>
+</div>
+
+<script>
+  const FIREBASE_DB_URL = "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app";
+  const DB_PATH = "locater/devices";
+  const POLL_MS = 3000;
+
+  let devices = {};
+  let markers = {};
+  let selectedId = null;
+  let followSelected = true;
+  let firstFitDone = false;
+
+  // Kaart initialiseren (donkere moderne stijl)
+  const map = L.map("map", { zoomControl: false }).setView([52.987, 6.95], 12);
+  L.control.zoom({ position: "bottomright" }).addTo(map);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+    attribution: "&copy; OpenStreetMap &copy; CARTO",
+    maxZoom: 19
+  }).addTo(map);
+
+  function endpoint(id) {
+    return id
+      ? `${FIREBASE_DB_URL}/${DB_PATH}/${encodeURIComponent(id)}.json`
+      : `${FIREBASE_DB_URL}/${DB_PATH}.json`;
+  }
+
+  function getStatus(ts) {
+    const ageSec = Math.max(0, Math.floor((Date.now() - (ts || 0)) / 1000));
+    if (ageSec <= 25) return { label: "LIVE", color: "#22c55e", age: ageSec };
+    if (ageSec <= 120) return { label: "RECENT", color: "#f59e0b", age: ageSec };
+    return { label: "OFFLINE", color: "#ef4444", age: ageSec };
+  }
+
+  function formatAge(sec) {
+    if (sec < 5) return "zojuist";
+    if (sec < 60) return `${sec}s geleden`;
+    const min = Math.floor(sec / 60);
+    if (min < 60) return `${min}m geleden`;
+    return `${Math.floor(min / 60)}u geleden`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, s => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[s]));
+  }
+
+  async function fetchDevices() {
+    try {
+      const res = await fetch(endpoint());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      devices = data && typeof data === "object" ? data : {};
+
+      const pill = document.getElementById("connPill");
+      pill.textContent = "LIVE SYNC";
+      pill.classList.remove("err");
+
+      document.getElementById("lastUpdate").textContent =
+        new Date().toLocaleTimeString("nl-NL", { hour12: false });
+
+      renderDevices();
+      updateMarkers();
+    } catch (err) {
+      const pill = document.getElementById("connPill");
+      pill.textContent = "OFFLINE";
+      pill.classList.add("err");
+    }
+  }
+
+  function renderDevices() {
+    const list = document.getElementById("deviceList");
+    const entries = Object.entries(devices)
+      .filter(([, d]) => d && typeof d.lat === "number" && typeof d.lng === "number")
+      .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+
+    document.getElementById("deviceCount").textContent =
+      `${entries.length} ${entries.length === 1 ? "apparaat" : "apparaten"}`;
+
+    if (entries.length === 0) {
+      list.innerHTML = `
+        <div class="empty">
+          Nog geen actieve telefoons ontvangen.<br><br>
+          Open <strong>locater-zender.html</strong> op een telefoon, geef een <strong>tag</strong> op en tik op <strong>Start zenden</strong>.
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = entries.map(([id, d]) => {
+      const st = getStatus(d.updatedAt);
+      const color = d.color || "#38bdf8";
+      const tag = escapeHtml(d.tag || id);
+      const initial = (d.tag || "?").trim().charAt(0).toUpperCase();
+      const speedKmh = d.speed && d.speed > 0 ? `${Math.round(d.speed * 3.6)} km/u` : "0 km/u";
+      const acc = d.accuracy ? `±${Math.round(d.accuracy)} m` : "--";
+      const isSel = selectedId === id;
+
+      return `
+        <div class="device-card ${isSel ? "selected" : ""}" onclick="selectDevice('${escapeHtml(id)}')">
+          <div class="dc-top">
+            <div class="dc-tag-wrap">
+              <div class="dc-avatar" style="background:${escapeHtml(color)}">${escapeHtml(initial)}</div>
+              <div>
+                <div class="dc-tag">${tag}</div>
+                <div class="dc-sub">
+                  <span class="status-dot" style="background:${st.color}"></span>
+                  ${st.label} &bull; ${formatAge(st.age)}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="dc-meta">
+            <div>Snelheid: <strong>${speedKmh}</strong></div>
+            <div>Nauwkeurig: <strong>${acc}</strong></div>
+            <div>Lat: <strong>${d.lat.toFixed(5)}</strong></div>
+            <div>Lng: <strong>${d.lng.toFixed(5)}</strong></div>
+          </div>
+          <div class="dc-actions">
+            <button class="del-btn" onclick="event.stopPropagation(); removeDevice('${escapeHtml(id)}')">Verwijder tag</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function updateMarkers() {
+    const activeIds = new Set();
+
+    Object.entries(devices).forEach(([id, d]) => {
+      if (!d || typeof d.lat !== "number" || typeof d.lng !== "number") return;
+      activeIds.add(id);
+
+      const color = d.color || "#38bdf8";
+      const tag = escapeHtml(d.tag || id);
+      const icon = L.divIcon({
+        className: "",
+        html: `
+          <div class="custom-marker">
+            <div class="marker-label" style="background:${escapeHtml(color)}">${tag}</div>
+            <div class="marker-pin" style="background:${escapeHtml(color)}"></div>
+          </div>
+        `,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      });
+
+      if (markers[id]) {
+        markers[id].setLatLng([d.lat, d.lng]);
+        markers[id].setIcon(icon);
+      } else {
+        markers[id] = L.marker([d.lat, d.lng], { icon })
+          .addTo(map)
+          .on("click", () => selectDevice(id));
+      }
+    });
+
+    // Verwijder markers van gedelete telefoons
+    Object.keys(markers).forEach(id => {
+      if (!activeIds.has(id)) {
+        map.removeLayer(markers[id]);
+        delete markers[id];
+      }
+    });
+
+    if (!firstFitDone && activeIds.size > 0) {
+      firstFitDone = true;
+      fitAllDevices();
+    } else if (followSelected && selectedId && devices[selectedId]) {
+      const d = devices[selectedId];
+      map.panTo([d.lat, d.lng], { animate: true });
+    }
+  }
+
+  function selectDevice(id) {
+    selectedId = id;
+    const d = devices[id];
+    if (d && typeof d.lat === "number" && typeof d.lng === "number") {
+      map.flyTo([d.lat, d.lng], Math.max(map.getZoom(), 15), { duration: 0.6 });
+    }
+    renderDevices();
+  }
+
+  function fitAllDevices() {
+    const coords = Object.values(devices)
+      .filter(d => d && typeof d.lat === "number" && typeof d.lng === "number")
+      .map(d => [d.lat, d.lng]);
+    if (coords.length === 0) return;
+    if (coords.length === 1) {
+      map.flyTo(coords[0], 15, { duration: 0.6 });
+    } else {
+      map.fitBounds(L.latLngBounds(coords), { padding: [60, 60] });
+    }
+  }
+
+  async function removeDevice(id) {
+    if (!confirm("Deze tag verwijderen uit Locater?")) return;
+    try {
+      await fetch(endpoint(id), { method: "DELETE" });
+      delete devices[id];
+      if (selectedId === id) selectedId = null;
+      renderDevices();
+      updateMarkers();
+    } catch (e) {}
+  }
+
+  function toggleFollow() {
+    followSelected = !followSelected;
+    document.getElementById("followBtn").textContent =
+      `Volg selectie: ${followSelected ? "AAN" : "UIT"}`;
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }
+
+  fetchDevices();
+  setInterval(fetchDevices, POLL_MS);
+  setInterval(renderDevices, 1000);
+</script>
+</body>
+</html>
