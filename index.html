@@ -6,675 +6,468 @@
 <meta name="theme-color" content="#0000aa">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>INTRANET TERMINAL v2.3</title>
+<title>L. WAGT INTRANET // MIJNWINDOWS OS</title>
 <style>
   :root {
-    --bg: #0000aa;
-    --bg-panel: #000080;
-    --fg: #ffffff;
-    --accent: #ffff55;
-    --border: #55ffff;
-    --highlight-bg: #55ffff;
-    --highlight-fg: #000080;
-    --muted: #aaaaaa;
-    --status-bg: #aaaaaa;
-    --status-fg: #000000;
+    --bg: #0000aa; --panel: #000080; --fg: #ffffff; --accent: #ffff55;
+    --border: #55ffff; --hi-bg: #55ffff; --hi-fg: #000080; --muted: #bbbbbb;
+    --bar: #aaaaaa; --bar-fg: #000000; --ok: #2ecc71; --warn: #f39c12; --crit: #e74c3c;
   }
-
   body.theme-green {
-    --bg: #071207;
-    --bg-panel: #0a1b0a;
-    --fg: #33ff66;
-    --accent: #aaffbb;
-    --border: #22aa44;
-    --highlight-bg: #33ff66;
-    --highlight-fg: #071207;
-    --muted: #1d8a39;
-    --status-bg: #33ff66;
-    --status-fg: #071207;
+    --bg: #071207; --panel: #0d1f0d; --fg: #33ff66; --accent: #aaffbb;
+    --border: #22aa44; --hi-bg: #33ff66; --hi-fg: #071207; --muted: #7bc48b;
+    --bar: #33ff66; --bar-fg: #071207;
   }
-
   body.theme-amber {
-    --bg: #140b00;
-    --bg-panel: #1f1100;
-    --fg: #ffb000;
-    --accent: #ffe066;
-    --border: #cc8800;
-    --highlight-bg: #ffb000;
-    --highlight-fg: #140b00;
-    --muted: #996600;
-    --status-bg: #ffb000;
-    --status-fg: #140b00;
+    --bg: #140b00; --panel: #1f1100; --fg: #ffb000; --accent: #ffe066;
+    --border: #cc8800; --hi-bg: #ffb000; --hi-fg: #140b00; --muted: #b88a3d;
+    --bar: #ffb000; --bar-fg: #140b00;
   }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; min-height: 100vh; background: var(--bg); color: var(--fg); font-family: "Courier New", Courier, monospace; }
+  body { display: flex; flex-direction: column; font-size: 18px; }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  html, body {
-    width: 100%;
-    height: 100%;
-    overflow-x: hidden;
-  }
-
-  body {
-    background-color: var(--bg);
-    color: var(--fg);
-    font-family: "Courier New", Courier, monospace;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    font-size: 20px;
-    line-height: 1.4;
-    user-select: none;
-  }
-
-  .top-bar {
-    background: var(--status-bg);
-    color: var(--status-fg);
-    padding: 8px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-weight: bold;
+  .topbar {
+    background: var(--bar); color: var(--bar-fg); padding: 8px 14px; font-weight: bold;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     border-bottom: 2px solid var(--border);
-    flex-wrap: wrap;
-    gap: 8px;
   }
+  .nav-tabs { display: flex; gap: 6px; padding: 10px 14px 0; flex-wrap: wrap; border-bottom: 2px solid var(--border); }
+  .tab {
+    padding: 8px 16px; background: var(--panel); color: var(--muted);
+    border: 2px solid var(--border); border-bottom: none; font-family: inherit; font-weight: bold; cursor: pointer;
+  }
+  .tab.active { background: var(--hi-bg); color: var(--hi-fg); }
 
-  .fs-hint {
-    background: var(--status-fg);
-    color: var(--status-bg);
-    padding: 2px 8px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    animation: blink 1.2s step-end infinite;
-  }
+  .frame { flex: 1; margin: 14px; padding: 14px; border: 4px double var(--border); background: var(--panel); display: flex; flex-direction: column; gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .box { background: var(--bg); border: 2px solid var(--border); padding: 12px; }
+  .kpi { font-size: 1.7rem; font-weight: bold; color: var(--accent); margin: 4px 0; }
+  .badge { display: inline-block; padding: 2px 8px; font-size: 0.85rem; font-weight: bold; color: #000; }
+  .ok { background: var(--ok); } .warn { background: var(--warn); } .crit { background: var(--crit); color: #fff; }
 
-  .fs-hint.hidden {
-    display: none;
+  .pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 8px; margin: 10px 0; }
+  .btn {
+    padding: 10px 12px; background: var(--bg); color: var(--fg); border: 2px solid var(--border);
+    font-family: inherit; font-size: 1rem; font-weight: bold; cursor: pointer;
   }
+  .btn:hover { background: var(--hi-bg); color: var(--hi-fg); }
+  input, select {
+    background: var(--bg); color: var(--fg); border: 2px solid var(--border);
+    padding: 8px 10px; font-family: inherit; font-size: 1rem;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
 
-  @keyframes blink {
-    50% { opacity: 0.35; }
-  }
-
-  .terminal-frame {
-    flex: 1;
-    margin: 16px;
-    padding: 16px;
-    border: 4px double var(--border);
-    background: var(--bg-panel);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .header-title {
-    text-align: center;
-    border-bottom: 2px solid var(--border);
-    padding-bottom: 12px;
-    margin-bottom: 16px;
-  }
-
-  .header-title h1 {
-    font-size: 1.5rem;
-    color: var(--accent);
-    letter-spacing: 2px;
-  }
-
-  .header-title p {
-    font-size: 0.95rem;
-    color: var(--fg);
-  }
-
-  .menu-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-
-  .menu-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    border: 2px solid var(--border);
-    background: var(--bg);
-    color: var(--fg);
-    cursor: pointer;
-    text-decoration: none;
-    font-size: 1.15rem;
-    font-weight: bold;
-    transition: background 0.1s;
-  }
-
-  .menu-item:hover,
-  .menu-item:focus,
-  .menu-item.active {
-    background: var(--highlight-bg);
-    color: var(--highlight-fg);
-    outline: none;
-  }
-
-  .menu-item .key-badge {
-    color: var(--accent);
-    min-width: 42px;
-  }
-
-  .menu-item:hover .key-badge,
-  .menu-item:focus .key-badge,
-  .menu-item.active .key-badge {
-    color: var(--highlight-fg);
-  }
-
-  .menu-item .desc {
-    display: block;
-    font-size: 0.85rem;
-    font-weight: normal;
-    color: var(--muted);
-  }
-
-  .menu-item:hover .desc,
-  .menu-item:focus .desc {
-    color: var(--highlight-fg);
-  }
-
-  .cmd-line {
-    margin-top: auto;
-    padding-top: 12px;
-    border-top: 2px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .cmd-input {
-    background: var(--bg);
-    color: var(--accent);
-    border: 2px solid var(--border);
-    font-family: inherit;
-    font-size: 1.1rem;
-    padding: 6px 10px;
-    width: 140px;
-    text-transform: uppercase;
-    font-weight: bold;
-  }
-
-  .cmd-input:focus {
-    outline: none;
-    border-color: var(--accent);
-  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+  th { background: var(--panel); color: var(--accent); }
+  canvas { width: 100%; height: 240px; background: var(--bg); border: 2px solid var(--border); display: block; }
 
   .fkey-bar {
-    background: var(--status-bg);
-    color: var(--status-fg);
-    padding: 8px 12px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    border-top: 2px solid var(--border);
-    font-size: 0.95rem;
-    font-weight: bold;
+    background: var(--bar); color: var(--bar-fg); padding: 8px 12px;
+    display: flex; gap: 8px; flex-wrap: wrap; border-top: 2px solid var(--border);
   }
-
-  .fkey-btn {
-    background: transparent;
-    border: 2px solid var(--status-fg);
-    color: var(--status-fg);
-    font-family: inherit;
-    font-size: 0.95rem;
-    font-weight: bold;
-    padding: 4px 10px;
-    cursor: pointer;
-  }
-
-  .fkey-btn:hover {
-    background: var(--status-fg);
-    color: var(--status-bg);
-  }
-
-  .fkey-btn.hidden {
-    display: none;
-  }
-
-  .modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.75);
-    justify-content: center;
-    align-items: center;
-    padding: 16px;
-    z-index: 100;
-  }
-
-  .modal-backdrop.open {
-    display: flex;
-  }
-
-  .modal-box {
-    background: var(--bg-panel);
-    border: 4px double var(--border);
-    padding: 20px;
-    width: 100%;
-    max-width: 500px;
-  }
-
-  .modal-box h2 {
-    color: var(--accent);
-    margin-bottom: 14px;
-    border-bottom: 2px solid var(--border);
-    padding-bottom: 6px;
-  }
-
-  .form-group {
-    margin-bottom: 12px;
-  }
-
-  .form-group label {
-    display: block;
-    margin-bottom: 4px;
-    font-weight: bold;
-  }
-
-  .form-group input {
-    width: 100%;
-    padding: 8px;
-    background: var(--bg);
-    color: var(--fg);
-    border: 2px solid var(--border);
-    font-family: inherit;
-    font-size: 1rem;
-  }
-
-  .modal-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 16px;
-    justify-content: flex-end;
-  }
-
-  .btn {
-    padding: 8px 16px;
-    font-family: inherit;
-    font-size: 1rem;
-    font-weight: bold;
-    border: 2px solid var(--border);
-    background: var(--bg);
-    color: var(--fg);
-    cursor: pointer;
-  }
-
-  .btn:hover {
-    background: var(--highlight-bg);
-    color: var(--highlight-fg);
-  }
-
-  .status-msg {
-    color: var(--accent);
-    margin-left: 10px;
-    font-size: 0.95rem;
-  }
+  .fkey { background: transparent; color: var(--bar-fg); border: 2px solid var(--bar-fg); padding: 4px 10px; font-family: inherit; font-weight: bold; cursor: pointer; }
+  .fkey:hover { background: var(--bar-fg); color: var(--bar); }
+  .muted { color: var(--muted); font-size: 0.85rem; }
 </style>
 </head>
 <body>
 
-  <div class="top-bar">
-    <span>L. WAGT INTRANET // TERMINAL 01</span>
-    <span id="fsHint" class="fs-hint" onclick="enterFullscreen()">[KLIK = VOLLEDIG SCHERM]</span>
+  <div class="topbar">
+    <span>L. WAGT INTRANET // MIJNWINDOWS</span>
+    <span id="fbStatus">FB: INITIALISEREN</span>
     <span id="clock">--:--:--</span>
   </div>
 
-  <div class="terminal-frame">
-    <div class="header-title">
-      <h1>HOOFDMENU TOEPASSINGEN</h1>
-      <p>Kies een nummer, druk op de toets of tik op een programma</p>
+  <div class="nav-tabs">
+    <button class="tab active" data-view="menu">MENU</button>
+    <button class="tab" data-view="vocht-invoer">VOCHT: INVOER</button>
+    <button class="tab" data-view="vocht-lijst">VOCHT: LIJST</button>
+    <button class="tab" data-view="vocht-grafiek">VOCHT: GRAFIEK</button>
+    <button class="tab" data-view="vocht-uf">VOCHT: UF</button>
+    <button class="tab" data-view="firebase">FIREBASE SYNC</button>
+  </div>
+
+  <div class="frame">
+    <div class="kpi-grid">
+      <div class="box">
+        <div class="muted">VANDAAG (1000 ML)</div>
+        <div class="kpi" id="kpiToday">0 ml</div>
+        <span class="badge ok" id="badgeToday">OK</span>
+      </div>
+      <div class="box">
+        <div class="muted">48 UUR (2000 ML)</div>
+        <div class="kpi" id="kpi48">0 ml</div>
+        <span class="badge ok" id="badge48">OK</span>
+      </div>
+      <div class="box">
+        <div class="muted">UF ADVIES</div>
+        <div class="kpi" id="kpiUf">-- L</div>
+        <span class="badge ok" id="badgeUf">GEWICHT</span>
+      </div>
     </div>
 
-    <div class="menu-list" id="menuList"></div>
+    <!-- VIEW: MENU -->
+    <section class="view" id="view-menu">
+      <div class="grid-2" id="menuGrid"></div>
+      <div class="row" style="margin-top:12px;">
+        <span>OPTIE &gt;</span>
+        <input id="cmdInput" placeholder="1..9" style="width:120px;">
+        <button class="btn" onclick="runCmd()">START</button>
+      </div>
+    </section>
 
-    <div class="cmd-line">
-      <span>OPTIE &gt;</span>
-      <input type="text" id="cmdInput" class="cmd-input" maxlength="10" placeholder="1..9" autocomplete="off">
-      <button class="btn" onclick="executeCommand()">START (ENTER)</button>
-      <span class="status-msg" id="statusMsg">KLAAR</span>
-    </div>
+    <!-- VIEW: VOCHT INVOER -->
+    <section class="view" id="view-vocht-invoer" style="display:none;">
+      <div class="box">
+        <div class="row">
+          <select id="drinkType">
+            <option>Koffie</option><option>Thee</option><option>Water</option><option>Ranja</option><option>Fris</option>
+          </select>
+          <input id="drinkNote" placeholder="Notitie">
+        </div>
+        <div class="pos-grid" id="posGrid"></div>
+        <div class="row">
+          <input type="number" id="customMl" placeholder="Eigen ml" style="width:140px;">
+          <button class="btn" onclick="addCustomMl()">TOEVOEGEN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: VOCHT LIJST -->
+    <section class="view" id="view-vocht-lijst" style="display:none;">
+      <div class="box">
+        <div class="row" style="justify-content:space-between;">
+          <strong>VOCHTLIJST</strong>
+          <button class="btn" onclick="syncFromFirebase()">SYNC NU</button>
+        </div>
+        <table>
+          <thead><tr><th>Tijd</th><th>Soort</th><th>Ml</th><th>Notitie</th><th>X</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW: VOCHT GRAFIEK -->
+    <section class="view" id="view-vocht-grafiek" style="display:none;">
+      <div class="box">
+        <strong>DAGTOTALEN (LAATSTE 7 DAGEN)</strong>
+        <canvas id="chart" width="900" height="240"></canvas>
+      </div>
+    </section>
+
+    <!-- VIEW: VOCHT UF -->
+    <section class="view" id="view-vocht-uf" style="display:none;">
+      <div class="box">
+        <div class="row">
+          <label>Droog (kg): <input type="number" step="0.1" id="dryWeight" style="width:110px;"></label>
+          <label>Pre (kg): <input type="number" step="0.1" id="preWeight" style="width:110px;"></label>
+          <button class="btn" onclick="saveWeights()">OPSLAAN</button>
+        </div>
+        <div class="muted">Formule: pre - dry + 0.3 | Groen &lt; 4.0 | Oranje &gt;= 4.0 | Rood &gt;= 4.5</div>
+      </div>
+    </section>
+
+    <!-- VIEW: FIREBASE -->
+    <section class="view" id="view-firebase" style="display:none;">
+      <div class="box">
+        <div class="row">
+          <input id="fbUrl" style="flex:1; min-width:260px;">
+        </div>
+        <div class="row">
+          <input id="fbAuth" placeholder="Database secret / auth token (optioneel)" style="flex:1; min-width:260px;">
+          <input id="fbPath" style="width:220px;">
+        </div>
+        <div class="row">
+          <button class="btn" onclick="saveFbConfig()">OPSLAAN</button>
+          <button class="btn" onclick="pushToFirebase()">UPLOAD NAAR FIREBASE</button>
+          <button class="btn" onclick="syncFromFirebase()">DOWNLOAD VAN FIREBASE</button>
+        </div>
+        <div class="muted" id="fbMsg">Project: mijnwindows (europe-west1).</div>
+      </div>
+    </section>
   </div>
 
   <div class="fkey-bar">
-    <button class="fkey-btn" onclick="openAddModal()">F2: TOEVOEGEN</button>
-    <button class="fkey-btn hidden" id="installBtn" onclick="installApp()">F3: INSTALLEREN</button>
-    <button class="fkey-btn" onclick="cycleTheme()">F4: KLEUR</button>
-    <button class="fkey-btn" onclick="toggleEditMode()" id="editBtn">F8: VERWIJDEREN</button>
-    <button class="fkey-btn" onclick="resetDefaults()">F10: HERSTEL</button>
-    <button class="fkey-btn" onclick="toggleFullscreen()">F11: VOLLEDIG</button>
-  </div>
-
-  <div class="modal-backdrop" id="addModal">
-    <div class="modal-box">
-      <h2>NIEUW PROGRAMMA TOEVOEGEN</h2>
-      <div class="form-group">
-        <label for="progName">Naam van het proggie:</label>
-        <input type="text" id="progName" placeholder="Bijv. Urenregistratie">
-      </div>
-      <div class="form-group">
-        <label for="progDesc">Korte omschrijving:</label>
-        <input type="text" id="progDesc" placeholder="Bijv. Google Sheet overzicht">
-      </div>
-      <div class="form-group">
-        <label for="progUrl">Link / URL (https://...):</label>
-        <input type="text" id="progUrl" placeholder="https://docs.google.com/...">
-      </div>
-      <div class="modal-actions">
-        <button class="btn" onclick="closeAddModal()">ANNULEER (ESC)</button>
-        <button class="btn" onclick="saveProgram()">OPSLAAN</button>
-      </div>
-    </div>
+    <button class="fkey" onclick="switchView('menu')">F1: MENU</button>
+    <button class="fkey" onclick="switchView('vocht-invoer')">F2: INVOER</button>
+    <button class="fkey" onclick="cycleTheme()">F4: KLEUR</button>
+    <button class="fkey" onclick="syncFromFirebase()">F5: SYNC</button>
+    <button class="fkey" onclick="toggleFs()">F11: VOLLEDIG</button>
   </div>
 
 <script>
-  const DEFAULT_PROGRAMS = [
-    { name: "GOOGLE SHEETS", desc: "Overzichten en tabellen", url: "https://sheets.google.com" },
-    { name: "GOOGLE DRIVE", desc: "Archief en bestanden", url: "https://drive.google.com" },
-    { name: "GMAIL", desc: "Interne post en berichten", url: "https://mail.google.com" },
-    { name: "AGENDA", desc: "Planning en afspraken", url: "https://calendar.google.com" },
-    { name: "NOTITIES", desc: "Google Keep kladblok", url: "https://keep.google.com" },
-    { name: "REKENMACHINE", desc: "Snel rekenen / web", url: "https://www.google.com/search?q=calculator" }
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyABGONKCJwg2oHTNt178PT2RMeAlwwLCxI",
+    authDomain: "mijnwindows.firebaseapp.com",
+    databaseURL: "https://mijnwindows-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "mijnwindows",
+    storageBucket: "mijnwindows.firebasestorage.app",
+    messagingSenderId: "252947278224",
+    appId: "1:252947278224:web:fe17c9399bab86817bab15"
+  };
+
+  const POS_ML = [50, 75, 100, 130, 150, 200, 250, 330, 500];
+  const THEMES = ["", "theme-green", "theme-amber"];
+  const DEFAULT_PROGS = [
+    { name: "VOCHT INVOER", desc: "POS ml invoer", action: () => switchView("vocht-invoer") },
+    { name: "VOCHT LIJST", desc: "Alle regels", action: () => switchView("vocht-lijst") },
+    { name: "VOCHT GRAFIEK", desc: "7-dagen overzicht", action: () => switchView("vocht-grafiek") },
+    { name: "UF & GEWICHT", desc: "Berekening", action: () => switchView("vocht-uf") },
+    { name: "GOOGLE SHEETS", desc: "Extern", url: "https://sheets.google.com" },
+    { name: "GOOGLE DRIVE", desc: "Extern", url: "https://drive.google.com" }
   ];
 
-  const THEMES = ["", "theme-green", "theme-amber"];
-  const THEME_NAMES = ["IBM BLAUW", "GROEN FOSFOR", "AMBER"];
-  const THEME_COLORS = ["#0000aa", "#071207", "#140b00"];
-
-  let programs = JSON.parse(localStorage.getItem("intranet_programs")) || DEFAULT_PROGRAMS;
-  let themeIndex = parseInt(localStorage.getItem("intranet_theme") || "0", 10);
-  let editMode = false;
-  let autoFsEnabled = localStorage.getItem("intranet_autofs") !== "false";
-  let deferredInstallPrompt = null;
-
-  function isStandaloneMode() {
-    return (
-      window.matchMedia("(display-mode: fullscreen)").matches ||
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.navigator.standalone === true
-    );
-  }
-
-  function isFullscreen() {
-    return !!(
-      document.fullscreenElement ||
-      document.webkitFullscreenElement ||
-      document.msFullscreenElement ||
-      isStandaloneMode()
-    );
-  }
-
-  function enterFullscreen() {
-    if (isStandaloneMode()) {
-      updateFsHint();
-      return;
+  const savedFb = JSON.parse(localStorage.getItem("fb_os_fb") || "null");
+  let state = {
+    entries: JSON.parse(localStorage.getItem("fb_os_entries") || "[]"),
+    weights: JSON.parse(localStorage.getItem("fb_os_weights") || '{"dry":109,"pre":null}'),
+    theme: parseInt(localStorage.getItem("fb_os_theme") || "0", 10),
+    fb: {
+      url: (savedFb && savedFb.url) || FIREBASE_CONFIG.databaseURL,
+      auth: (savedFb && savedFb.auth) || "",
+      path: (savedFb && savedFb.path) || "l_wagt/mijnwindows_vocht"
     }
-    const el = document.documentElement;
-    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-    if (req && !isFullscreen()) {
-      const p = req.call(el);
-      if (p && typeof p.catch === "function") {
-        p.catch(() => {});
+  };
+
+  function persistLocal() {
+    localStorage.setItem("fb_os_entries", JSON.stringify(state.entries));
+    localStorage.setItem("fb_os_weights", JSON.stringify(state.weights));
+    localStorage.setItem("fb_os_theme", String(state.theme));
+    localStorage.setItem("fb_os_fb", JSON.stringify(state.fb));
+  }
+
+  function fbEndpoint() {
+    const base = (state.fb.url || "").replace(/\/+$/, "");
+    const path = (state.fb.path || "l_wagt/mijnwindows_vocht").replace(/^\/+|\/+$/g, "");
+    if (!base) return null;
+    const q = state.fb.auth ? `?auth=${encodeURIComponent(state.fb.auth)}` : "";
+    return `${base}/${path}.json${q}`;
+  }
+
+  async function pushToFirebase() {
+    const ep = fbEndpoint();
+    if (!ep) return setFbMsg("Geen Firebase URL ingesteld.");
+    try {
+      const res = await fetch(ep, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project: FIREBASE_CONFIG.projectId,
+          entries: state.entries,
+          weights: state.weights,
+          updatedAt: new Date().toISOString()
+        })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      document.getElementById("fbStatus").textContent = "FB: VERBONDEN";
+      setFbMsg("Geüpload naar mijnwindows.");
+    } catch (err) {
+      document.getElementById("fbStatus").textContent = "FB: FOUT";
+      setFbMsg("Upload mislukt: " + err.message);
+    }
+  }
+
+  async function syncFromFirebase() {
+    const ep = fbEndpoint();
+    if (!ep) return setFbMsg("Geen Firebase URL ingesteld.");
+    try {
+      const res = await fetch(ep);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (data) {
+        if (Array.isArray(data.entries)) state.entries = data.entries;
+        if (data.weights) state.weights = data.weights;
+        persistLocal();
+        renderAll();
       }
+      document.getElementById("fbStatus").textContent = "FB: GESYNCED";
+      setFbMsg("Gedownload van mijnwindows.");
+    } catch (err) {
+      document.getElementById("fbStatus").textContent = "FB: OFFLINE";
+      setFbMsg("Sync mislukt (lokale data actief): " + err.message);
     }
   }
 
-  function exitFullscreen() {
-    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-    if (exit && document.fullscreenElement) {
-      const p = exit.call(document);
-      if (p && typeof p.catch === "function") {
-        p.catch(() => {});
-      }
-    }
+  function saveFbConfig() {
+    state.fb.url = document.getElementById("fbUrl").value.trim() || FIREBASE_CONFIG.databaseURL;
+    state.fb.auth = document.getElementById("fbAuth").value.trim();
+    state.fb.path = document.getElementById("fbPath").value.trim() || "l_wagt/mijnwindows_vocht";
+    persistLocal();
+    setFbMsg("Firebase-instellingen opgeslagen.");
   }
 
-  function toggleFullscreen() {
-    if (isStandaloneMode()) {
-      setStatus("APP DRAAIT AL IN VOLLEDIG SCHERM");
-      return;
-    }
-    if (document.fullscreenElement) {
-      autoFsEnabled = false;
-      localStorage.setItem("intranet_autofs", "false");
-      exitFullscreen();
-      setStatus("VOLLEDIG SCHERM UIT");
-    } else {
-      autoFsEnabled = true;
-      localStorage.setItem("intranet_autofs", "true");
-      enterFullscreen();
-      setStatus("VOLLEDIG SCHERM AAN");
-    }
-  }
+  function setFbMsg(m) { document.getElementById("fbMsg").textContent = m; }
 
-  function updateFsHint() {
-    const hint = document.getElementById("fsHint");
-    if (isFullscreen()) {
-      hint.classList.add("hidden");
-    } else {
-      hint.classList.remove("hidden");
-    }
-  }
-
-  window.addEventListener("load", () => {
-    if (autoFsEnabled && !isStandaloneMode()) {
-      enterFullscreen();
-    }
-    updateFsHint();
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js")
-        .then(() => setStatus("SW ACTIEF - KLAAR"))
-        .catch(() => setStatus("KLAAR (GEEN SW)"));
-    }
-  });
-
-  function triggerAutoFullscreen() {
-    if (autoFsEnabled && !isFullscreen()) {
-      enterFullscreen();
-    }
-  }
-  document.addEventListener("pointerdown", triggerAutoFullscreen, { passive: true });
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") {
-      triggerAutoFullscreen();
-    }
-  });
-
-  document.addEventListener("fullscreenchange", updateFsHint);
-  document.addEventListener("webkitfullscreenchange", updateFsHint);
-
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    document.getElementById("installBtn").classList.remove("hidden");
-    setStatus("INSTALLATIE BESCHIKBAAR (F3)");
-  });
-
-  window.addEventListener("appinstalled", () => {
-    deferredInstallPrompt = null;
-    document.getElementById("installBtn").classList.add("hidden");
-    setStatus("TERMINAL GEINSTALLEERD");
-  });
-
-  async function installApp() {
-    if (!deferredInstallPrompt) {
-      setStatus("GEBRUIK BROWSERMENU: ZET OP START/BUREAUBLAD");
-      return;
-    }
-    deferredInstallPrompt.prompt();
-    const choice = await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    document.getElementById("installBtn").classList.add("hidden");
-    setStatus(choice.outcome === "accepted" ? "INSTALLATIE GESTART" : "INSTALLATIE GEANNULEERD");
-  }
-
-  function applyTheme() {
-    document.body.className = THEMES[themeIndex] || "";
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", THEME_COLORS[themeIndex] || "#0000aa");
-    setStatus("SCHERMKLEUR: " + THEME_NAMES[themeIndex]);
-  }
-
-  function cycleTheme() {
-    themeIndex = (themeIndex + 1) % THEMES.length;
-    localStorage.setItem("intranet_theme", themeIndex);
-    applyTheme();
-  }
-
-  function setStatus(msg) {
-    document.getElementById("statusMsg").textContent = msg;
-  }
-
-  function updateClock() {
-    const now = new Date();
-    const d = now.toLocaleDateString("nl-NL");
-    const t = now.toLocaleTimeString("nl-NL", { hour12: false });
-    document.getElementById("clock").textContent = `${d}  ${t}`;
+  function switchView(view) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
+    document.querySelectorAll(".view").forEach(v => v.style.display = v.id === "view-" + view ? "block" : "none");
+    if (view === "vocht-grafiek") drawChart();
   }
 
   function renderMenu() {
-    const list = document.getElementById("menuList");
-    list.innerHTML = "";
-
-    programs.forEach((prog, idx) => {
-      const num = idx + 1;
-      const el = document.createElement("div");
-      el.className = "menu-item";
-      el.tabIndex = 0;
-
-      if (editMode) {
-        el.innerHTML = `
-          <span class="key-badge">[X]</span>
-          <div>
-            <div>${prog.name}</div>
-            <span class="desc">Klik om te verwijderen</span>
-          </div>
-        `;
-        el.onclick = () => deleteProgram(idx);
-      } else {
-        el.innerHTML = `
-          <span class="key-badge">[${num}]</span>
-          <div>
-            <div>${prog.name}</div>
-            <span class="desc">${prog.desc || ""}</span>
-          </div>
-        `;
-        el.onclick = () => launchProgram(prog);
-      }
-
-      list.appendChild(el);
+    const g = document.getElementById("menuGrid");
+    g.innerHTML = "";
+    DEFAULT_PROGS.forEach((p, i) => {
+      const d = document.createElement("button");
+      d.className = "btn";
+      d.style.textAlign = "left";
+      d.innerHTML = `[${i+1}] ${p.name} <div class="muted">${p.desc}</div>`;
+      d.onclick = () => p.action ? p.action() : window.open(p.url, "_blank");
+      g.appendChild(d);
     });
   }
 
-  function launchProgram(prog) {
-    setStatus("STARTEN: " + prog.name + "...");
-    window.open(prog.url, "_blank");
-  }
-
-  function executeCommand() {
-    const input = document.getElementById("cmdInput");
-    const val = input.value.trim();
-    input.value = "";
-
-    const num = parseInt(val, 10);
-    if (!isNaN(num) && num >= 1 && num <= programs.length) {
-      launchProgram(programs[num - 1]);
-    } else if (val.toUpperCase() === "KLEUR") {
-      cycleTheme();
-    } else if (val !== "") {
-      setStatus("ONBEKENDE OPTIE: " + val);
+  function runCmd() {
+    const n = parseInt(document.getElementById("cmdInput").value.trim(), 10);
+    document.getElementById("cmdInput").value = "";
+    if (n >= 1 && n <= DEFAULT_PROGS.length) {
+      const p = DEFAULT_PROGS[n - 1];
+      p.action ? p.action() : window.open(p.url, "_blank");
     }
   }
 
-  function openAddModal() {
-    document.getElementById("addModal").classList.add("open");
-    document.getElementById("progName").focus();
+  function addEntry(ml) {
+    const type = document.getElementById("drinkType").value;
+    const note = document.getElementById("drinkNote").value.trim();
+    state.entries.unshift({ id: Date.now(), ts: new Date().toISOString(), type, ml: Number(ml), note });
+    document.getElementById("drinkNote").value = "";
+    persistLocal();
+    renderAll();
+    pushToFirebase();
   }
 
-  function closeAddModal() {
-    document.getElementById("addModal").classList.remove("open");
-    document.getElementById("progName").value = "";
-    document.getElementById("progDesc").value = "";
-    document.getElementById("progUrl").value = "";
+  function addCustomMl() {
+    const v = Number(document.getElementById("customMl").value);
+    if (v > 0) { addEntry(v); document.getElementById("customMl").value = ""; }
   }
 
-  function saveProgram() {
-    const name = document.getElementById("progName").value.trim().toUpperCase();
-    const desc = document.getElementById("progDesc").value.trim();
-    let url = document.getElementById("progUrl").value.trim();
+  function deleteEntry(id) {
+    state.entries = state.entries.filter(e => e.id !== id);
+    persistLocal();
+    renderAll();
+    pushToFirebase();
+  }
 
-    if (!name || !url) {
-      setStatus("VUL NAAM EN LINK IN");
-      return;
+  function saveWeights() {
+    const dry = parseFloat(document.getElementById("dryWeight").value);
+    const pre = parseFloat(document.getElementById("preWeight").value);
+    state.weights = { dry: isNaN(dry) ? 109 : dry, pre: isNaN(pre) ? null : pre };
+    persistLocal();
+    renderAll();
+    pushToFirebase();
+  }
+
+  function renderAll() {
+    const now = Date.now();
+    const dayStart = new Date(); dayStart.setHours(0,0,0,0);
+    const todayMl = state.entries.filter(e => new Date(e.ts) >= dayStart).reduce((s,e)=>s+e.ml,0);
+    const h48Ml = state.entries.filter(e => now - new Date(e.ts).getTime() <= 48*3600*1000).reduce((s,e)=>s+e.ml,0);
+
+    document.getElementById("kpiToday").textContent = `${todayMl} ml`;
+    const bToday = document.getElementById("badgeToday");
+    bToday.textContent = todayMl >= 1000 ? "LIMIET" : (todayMl >= 850 ? "BIJNA" : "OK");
+    bToday.className = "badge " + (todayMl >= 1000 ? "crit" : (todayMl >= 850 ? "warn" : "ok"));
+
+    document.getElementById("kpi48").textContent = `${h48Ml} ml`;
+    const b48 = document.getElementById("badge48");
+    b48.textContent = h48Ml >= 2000 ? "LIMIET" : "OK";
+    b48.className = "badge " + (h48Ml >= 2000 ? "crit" : "ok");
+
+    document.getElementById("dryWeight").value = state.weights.dry ?? 109;
+    document.getElementById("preWeight").value = state.weights.pre ?? "";
+    const kpiUf = document.getElementById("kpiUf");
+    const bUf = document.getElementById("badgeUf");
+    if (state.weights.pre !== null && state.weights.dry !== null) {
+      const uf = state.weights.pre - state.weights.dry + 0.3;
+      kpiUf.textContent = `${uf.toFixed(1)} L`;
+      bUf.textContent = uf >= 4.5 ? "ROOD" : (uf >= 4.0 ? "ORANJE" : "GROEN");
+      bUf.className = "badge " + (uf >= 4.5 ? "crit" : (uf >= 4.0 ? "warn" : "ok"));
+    } else {
+      kpiUf.textContent = "-- L"; bUf.textContent = "GEWICHT"; bUf.className = "badge warn";
     }
-    if (!/^https?:\/\//i.test(url)) {
-      url = "https://" + url;
+
+    document.getElementById("logBody").innerHTML = state.entries.map(e => {
+      const d = new Date(e.ts);
+      const t = d.toLocaleDateString("nl-NL") + " " + d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
+      return `<tr><td>${t}</td><td>${e.type}</td><td>${e.ml} ml</td><td>${e.note||""}</td><td><button class="btn" onclick="deleteEntry(${e.id})">X</button></td></tr>`;
+    }).join("");
+
+    document.getElementById("fbUrl").value = state.fb.url || FIREBASE_CONFIG.databaseURL;
+    document.getElementById("fbAuth").value = state.fb.auth || "";
+    document.getElementById("fbPath").value = state.fb.path || "l_wagt/mijnwindows_vocht";
+    drawChart();
+  }
+
+  function drawChart() {
+    const c = document.getElementById("chart");
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0,0,c.width,c.height);
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - i);
+      const next = new Date(d); next.setDate(next.getDate() + 1);
+      const sum = state.entries.filter(e => { const t = new Date(e.ts); return t >= d && t < next; }).reduce((s,e)=>s+e.ml,0);
+      days.push({ label: d.toLocaleDateString("nl-NL",{weekday:"short"}), sum });
     }
-
-    programs.push({ name, desc, url });
-    localStorage.setItem("intranet_programs", JSON.stringify(programs));
-    renderMenu();
-    closeAddModal();
-    setStatus("TOEGEVOEGD: " + name);
+    const maxVal = Math.max(1200, ...days.map(d => d.sum));
+    const pad = 40, w = c.width - pad*2, h = c.height - pad*2;
+    const y1000 = pad + h - (1000 / maxVal) * h;
+    ctx.strokeStyle = "#f39c12"; ctx.setLineDash([6,6]);
+    ctx.beginPath(); ctx.moveTo(pad, y1000); ctx.lineTo(pad+w, y1000); ctx.stroke();
+    ctx.setLineDash([]);
+    const bw = w / days.length * 0.65;
+    days.forEach((d,i) => {
+      const x = pad + i*(w/days.length) + (w/days.length - bw)/2;
+      const bh = (d.sum / maxVal)*h;
+      const y = pad + h - bh;
+      ctx.fillStyle = d.sum >= 1000 ? "#e74c3c" : "#2ecc71";
+      ctx.fillRect(x, y, bw, bh);
+      ctx.fillStyle = "#ffffff"; ctx.font = "15px Courier New";
+      ctx.fillText(d.label, x, c.height - 10);
+      ctx.fillText(`${d.sum}`, x, Math.max(16, y - 4));
+    });
   }
 
-  function toggleEditMode() {
-    editMode = !editMode;
-    document.getElementById("editBtn").textContent = editMode ? "F8: KLAAR" : "F8: VERWIJDEREN";
-    setStatus(editMode ? "KLIK OP EEN ITEM OM TE VERWIJDEREN" : "KLAAR");
-    renderMenu();
+  function applyTheme() { document.body.className = THEMES[state.theme] || ""; }
+  function cycleTheme() { state.theme = (state.theme + 1) % THEMES.length; persistLocal(); applyTheme(); }
+  function toggleFs() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
+    else document.exitFullscreen?.().catch(()=>{});
   }
 
-  function deleteProgram(idx) {
-    const removed = programs.splice(idx, 1)[0];
-    localStorage.setItem("intranet_programs", JSON.stringify(programs));
-    renderMenu();
-    setStatus("VERWIJDERD: " + removed.name);
-  }
-
-  function resetDefaults() {
-    if (confirm("Standaardmenu terugzetten?")) {
-      programs = [...DEFAULT_PROGRAMS];
-      localStorage.setItem("intranet_programs", JSON.stringify(programs));
-      editMode = false;
-      document.getElementById("editBtn").textContent = "F8: VERWIJDEREN";
-      renderMenu();
-      setStatus("STANDAARDMENU HERSTELD");
-    }
-  }
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => switchView(t.dataset.view));
+  const posGrid = document.getElementById("posGrid");
+  POS_ML.forEach(ml => { const b = document.createElement("button"); b.className = "btn"; b.textContent = `+${ml}`; b.onclick = () => addEntry(ml); posGrid.appendChild(b); });
 
   document.addEventListener("keydown", (e) => {
-    const modalOpen = document.getElementById("addModal").classList.contains("open");
-    if (modalOpen) {
-      if (e.key === "Escape") closeAddModal();
-      return;
-    }
-    if (e.key === "Enter") executeCommand();
-    if (e.key === "F2") { e.preventDefault(); openAddModal(); }
-    if (e.key === "F3") { e.preventDefault(); installApp(); }
+    if (e.key === "F1") { e.preventDefault(); switchView("menu"); }
+    if (e.key === "F2") { e.preventDefault(); switchView("vocht-invoer"); }
     if (e.key === "F4") { e.preventDefault(); cycleTheme(); }
-    if (e.key === "F8") { e.preventDefault(); toggleEditMode(); }
-    if (e.key === "F10") { e.preventDefault(); resetDefaults(); }
-    if (e.key === "F11") { e.preventDefault(); toggleFullscreen(); }
+    if (e.key === "F5") { e.preventDefault(); syncFromFirebase(); }
+    if (e.key === "F11") { e.preventDefault(); toggleFs(); }
+    if (e.key === "Enter" && document.activeElement.id === "cmdInput") runCmd();
   });
+
+  document.addEventListener("pointerdown", () => {
+    if (!document.fullscreenElement && !window.matchMedia("(display-mode: fullscreen)").matches) {
+      document.documentElement.requestFullscreen?.().catch(()=>{});
+    }
+  }, { passive: true });
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  setInterval(() => {
+    const n = new Date();
+    document.getElementById("clock").textContent = `${n.toLocaleDateString("nl-NL")} ${n.toLocaleTimeString("nl-NL",{hour12:false})}`;
+  }, 1000);
 
   applyTheme();
   renderMenu();
-  updateClock();
-  updateFsHint();
-  setInterval(updateClock, 1000);
+  renderAll();
+  syncFromFirebase();
 </script>
 </body>
 </html>
