@@ -12,7 +12,7 @@
 <style>
   :root {
     --bg: #090d16;
-    --panel: rgba(15, 23, 42, 0.88);
+    --panel: rgba(15, 23, 42, 0.92);
     --card: #131c31;
     --card-hover: #1b2845;
     --border: rgba(148, 163, 184, 0.18);
@@ -50,7 +50,6 @@
     .map-wrap { order: 1; }
   }
 
-  /* Zijpaneel */
   .sidebar {
     background: var(--panel);
     backdrop-filter: blur(16px);
@@ -70,252 +69,125 @@
     gap: 10px;
   }
 
-  .brand-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
+  .brand-title { display: flex; align-items: center; gap: 10px; }
   .logo-dot {
     width: 12px; height: 12px; border-radius: 50%;
     background: var(--accent);
     box-shadow: 0 0 14px var(--accent);
   }
 
-  .brand h1 {
-    font-size: 1.25rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-
-  .brand span {
-    display: block;
-    font-size: 0.78rem;
-    color: var(--muted);
-    font-weight: 500;
-  }
+  .brand h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+  .brand span { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
 
   .pill {
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(34, 197, 94, 0.14);
-    color: var(--ok);
-    border: 1px solid rgba(34, 197, 94, 0.35);
-    white-space: nowrap;
+    font-size: 0.75rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    background: rgba(34, 197, 94, 0.14); color: var(--ok);
+    border: 1px solid rgba(34, 197, 94, 0.35); white-space: nowrap;
   }
-
   .pill.err {
-    background: rgba(239, 68, 68, 0.14);
-    color: var(--off);
+    background: rgba(239, 68, 68, 0.14); color: var(--off);
     border-color: rgba(239, 68, 68, 0.35);
   }
 
   .toolbar {
-    padding: 12px 16px;
-    display: flex;
-    gap: 8px;
-    border-bottom: 1px solid var(--border);
+    padding: 12px 16px; display: flex; gap: 8px; border-bottom: 1px solid var(--border);
   }
 
   .btn {
-    flex: 1;
-    background: var(--card);
-    color: var(--fg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
+    flex: 1; background: var(--card); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .btn:hover { background: var(--card-hover); border-color: var(--accent); }
+  .btn.primary {
+    background: rgba(56, 189, 248, 0.16); color: var(--accent);
+    border-color: rgba(56, 189, 248, 0.4);
   }
 
-  .btn:hover { background: var(--card-hover); border-color: var(--accent); }
-  .btn.primary { background: rgba(56, 189, 248, 0.16); color: var(--accent); border-color: rgba(56, 189, 248, 0.4); }
-
   .device-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    flex: 1; overflow-y: auto; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 10px;
   }
 
   .empty {
-    text-align: center;
-    color: var(--muted);
-    padding: 36px 16px;
-    font-size: 0.92rem;
-    line-height: 1.5;
+    text-align: center; color: var(--muted); padding: 36px 16px;
+    font-size: 0.92rem; line-height: 1.5;
   }
 
   .device-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px;
-    cursor: pointer;
-    transition: all 0.18s ease;
-    position: relative;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; cursor: pointer; transition: all 0.18s ease;
   }
+  .device-card:hover { background: var(--card-hover); transform: translateY(-1px); }
+  .device-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4); }
 
-  .device-card:hover {
-    background: var(--card-hover);
-    transform: translateY(-1px);
-  }
-
-  .device-card.selected {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
-  }
-
-  .dc-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-
-  .dc-tag-wrap {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
+  .dc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .dc-tag-wrap { display: flex; align-items: center; gap: 10px; }
   .dc-avatar {
-    width: 36px; height: 36px;
-    border-radius: 12px;
+    width: 36px; height: 36px; border-radius: 12px;
     display: flex; align-items: center; justify-content: center;
     font-weight: 800; font-size: 1rem; color: #090d16;
   }
-
-  .dc-tag {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--fg);
-  }
-
-  .dc-sub {
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
-
-  .status-dot {
-    width: 9px; height: 9px; border-radius: 50%;
-    display: inline-block; margin-right: 5px;
-  }
+  .dc-tag { font-size: 1.05rem; font-weight: 700; color: var(--fg); }
+  .dc-sub { font-size: 0.78rem; color: var(--muted); }
+  .status-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
 
   .dc-meta {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    font-size: 0.8rem;
-    color: var(--muted);
-    background: rgba(9, 13, 22, 0.45);
-    border-radius: 10px;
-    padding: 8px 10px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.8rem;
+    color: var(--muted); background: rgba(9, 13, 22, 0.45); border-radius: 10px; padding: 8px 10px;
   }
-
   .dc-meta strong { color: var(--fg); font-weight: 600; }
 
-  .dc-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 8px;
-  }
-
+  .dc-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
   .del-btn {
-    background: transparent;
-    border: none;
-    color: var(--muted);
-    font-size: 0.75rem;
-    cursor: pointer;
-    padding: 2px 6px;
-    border-radius: 6px;
+    background: transparent; border: none; color: var(--muted);
+    font-size: 0.75rem; cursor: pointer; padding: 2px 6px; border-radius: 6px;
   }
   .del-btn:hover { color: var(--off); background: rgba(239, 68, 68, 0.12); }
 
-  /* Kaart */
-  .map-wrap {
-    position: relative;
-    width: 100%;
-    height: 100%;
-  }
+  .map-wrap { position: relative; width: 100%; height: 100%; }
+  #map { width: 100%; height: 100%; background: #0b1120; }
 
-  #map {
-    width: 100%;
-    height: 100%;
-    background: #0b1120;
+  /* Donkere modus via CSS op OSM/Satelliet (geen API-key nodig) */
+  .map-wrap.mode-dark .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(108%) saturate(75%);
+  }
+  .map-wrap.mode-satellite .leaflet-tile-pane {
+    filter: none;
   }
 
   .map-overlay {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    z-index: 600;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+    position: absolute; top: 16px; right: 16px; z-index: 600;
+    display: flex; gap: 8px; flex-wrap: wrap;
   }
 
   .float-chip {
-    background: rgba(15, 23, 42, 0.88);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--border);
-    color: var(--fg);
-    padding: 8px 14px;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); color: var(--fg);
+    padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
-  .float-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .float-chip:hover, .float-chip.active { border-color: var(--accent); color: var(--accent); }
 
-  .custom-marker {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    transform: translate(-50%, -100%);
-  }
-
+  .custom-marker { display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -100%); }
   .marker-label {
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-weight: 800;
-    font-size: 13px;
-    color: #090d16;
-    white-space: nowrap;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
-    border: 2px solid #ffffff;
+    padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 13px;
+    color: #090d16; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.45); border: 2px solid #ffffff;
   }
-
   .marker-pin {
-    width: 12px; height: 12px;
-    border-radius: 50%;
-    margin-top: -4px;
-    border: 2px solid #ffffff;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+    width: 12px; height: 12px; border-radius: 50%; margin-top: -4px;
+    border: 2px solid #ffffff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
   }
 
   .footer-info {
-    padding: 10px 16px;
-    border-top: 1px solid var(--border);
-    font-size: 0.75rem;
-    color: var(--muted);
-    display: flex;
-    justify-content: space-between;
+    padding: 10px 16px; border-top: 1px solid var(--border);
+    font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between;
   }
 </style>
 </head>
 <body>
 
 <div class="app">
-  <!-- Zijpaneel met actieve telefoons & tags -->
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-title">
@@ -347,10 +219,12 @@
     </div>
   </aside>
 
-  <!-- Live Kaart -->
-  <main class="map-wrap">
+  <main class="map-wrap mode-dark" id="mapWrap">
     <div id="map"></div>
     <div class="map-overlay">
+      <button class="float-chip active" id="layerDark" onclick="setMapMode('dark')">Donker</button>
+      <button class="float-chip" id="layerStreet" onclick="setMapMode('street')">Straat</button>
+      <button class="float-chip" id="layerSat" onclick="setMapMode('satellite')">Satelliet</button>
       <button class="float-chip" id="followBtn" onclick="toggleFollow()">Volg selectie: AAN</button>
     </div>
   </main>
@@ -366,14 +240,50 @@
   let selectedId = null;
   let followSelected = true;
   let firstFitDone = false;
+  let currentMode = "dark";
 
-  // Kaart initialiseren (donkere moderne stijl)
-  const map = L.map("map", { zoomControl: false }).setView([52.987, 6.95], 12);
+  const map = L.map("map", { zoomControl: false }).setView([52.977, 6.968], 13);
   L.control.zoom({ position: "bottomright" }).addTo(map);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
+
+  const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap",
     maxZoom: 19
-  }).addTo(map);
+  });
+
+  const satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    attribution: "&copy; Esri",
+    maxZoom: 19
+  });
+
+  osmLayer.addTo(map);
+
+  // Fallback als een tegelserver faalt
+  osmLayer.on("tileerror", () => {
+    if (currentMode === "satellite") setMapMode("street");
+  });
+  satLayer.on("tileerror", () => {
+    if (currentMode === "satellite") setMapMode("street");
+  });
+
+  function setMapMode(mode) {
+    currentMode = mode;
+    const wrap = document.getElementById("mapWrap");
+    wrap.classList.remove("mode-dark", "mode-satellite");
+
+    if (mode === "satellite") {
+      if (map.hasLayer(osmLayer)) map.removeLayer(osmLayer);
+      if (!map.hasLayer(satLayer)) satLayer.addTo(map);
+      wrap.classList.add("mode-satellite");
+    } else {
+      if (map.hasLayer(satLayer)) map.removeLayer(satLayer);
+      if (!map.hasLayer(osmLayer)) osmLayer.addTo(map);
+      if (mode === "dark") wrap.classList.add("mode-dark");
+    }
+
+    document.getElementById("layerDark").classList.toggle("active", mode === "dark");
+    document.getElementById("layerStreet").classList.toggle("active", mode === "street");
+    document.getElementById("layerSat").classList.toggle("active", mode === "satellite");
+  }
 
   function endpoint(id) {
     return id
@@ -511,7 +421,6 @@
       }
     });
 
-    // Verwijder markers van gedelete telefoons
     Object.keys(markers).forEach(id => {
       if (!activeIds.has(id)) {
         map.removeLayer(markers[id]);
