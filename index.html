@@ -7,12 +7,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>L. WAGT INTRANET // MIJNWINDOWS OS</title>
+<title>L. WAGT INTRANET // MIJNWINDOWS</title>
 <style>
   :root {
     --bg: #0000aa; --panel: #000080; --fg: #ffffff; --accent: #ffff55;
     --border: #55ffff; --hi-bg: #55ffff; --hi-fg: #000080; --muted: #bbbbbb;
-    --bar: #aaaaaa; --bar-fg: #000000; --ok: #2ecc71; --warn: #f39c12; --crit: #e74c3c;
+    --bar: #aaaaaa; --bar-fg: #000000;
   }
   body.theme-green {
     --bg: #071207; --panel: #0d1f0d; --fg: #33ff66; --accent: #aaffbb;
@@ -33,169 +33,65 @@
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     border-bottom: 2px solid var(--border);
   }
-  .nav-tabs { display: flex; gap: 6px; padding: 10px 14px 0; flex-wrap: wrap; border-bottom: 2px solid var(--border); }
-  .tab {
-    padding: 8px 16px; background: var(--panel); color: var(--muted);
-    border: 2px solid var(--border); border-bottom: none; font-family: inherit; font-weight: bold; cursor: pointer;
+  .frame {
+    flex: 1; margin: 14px; padding: 16px; border: 4px double var(--border);
+    background: var(--panel); display: flex; flex-direction: column; gap: 14px;
   }
-  .tab.active { background: var(--hi-bg); color: var(--hi-fg); }
-
-  .frame { flex: 1; margin: 14px; padding: 14px; border: 4px double var(--border); background: var(--panel); display: flex; flex-direction: column; gap: 14px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
   .box { background: var(--bg); border: 2px solid var(--border); padding: 12px; }
-  .kpi { font-size: 1.7rem; font-weight: bold; color: var(--accent); margin: 4px 0; }
-  .badge { display: inline-block; padding: 2px 8px; font-size: 0.85rem; font-weight: bold; color: #000; }
-  .ok { background: var(--ok); } .warn { background: var(--warn); } .crit { background: var(--crit); color: #fff; }
-
-  .pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 8px; margin: 10px 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
   .btn {
-    padding: 10px 12px; background: var(--bg); color: var(--fg); border: 2px solid var(--border);
+    padding: 10px 14px; background: var(--bg); color: var(--fg); border: 2px solid var(--border);
     font-family: inherit; font-size: 1rem; font-weight: bold; cursor: pointer;
   }
   .btn:hover { background: var(--hi-bg); color: var(--hi-fg); }
-  input, select {
+  input, textarea {
     background: var(--bg); color: var(--fg); border: 2px solid var(--border);
     padding: 8px 10px; font-family: inherit; font-size: 1rem;
   }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
-
-  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
-  th { background: var(--panel); color: var(--accent); }
-  canvas { width: 100%; height: 240px; background: var(--bg); border: 2px solid var(--border); display: block; }
-
+  textarea { width: 100%; min-height: 180px; resize: vertical; }
+  .muted { color: var(--muted); font-size: 0.9rem; }
   .fkey-bar {
     background: var(--bar); color: var(--bar-fg); padding: 8px 12px;
     display: flex; gap: 8px; flex-wrap: wrap; border-top: 2px solid var(--border);
   }
-  .fkey { background: transparent; color: var(--bar-fg); border: 2px solid var(--bar-fg); padding: 4px 10px; font-family: inherit; font-weight: bold; cursor: pointer; }
+  .fkey {
+    background: transparent; color: var(--bar-fg); border: 2px solid var(--bar-fg);
+    padding: 4px 10px; font-family: inherit; font-weight: bold; cursor: pointer;
+  }
   .fkey:hover { background: var(--bar-fg); color: var(--bar); }
-  .muted { color: var(--muted); font-size: 0.85rem; }
 </style>
 </head>
 <body>
 
   <div class="topbar">
     <span>L. WAGT INTRANET // MIJNWINDOWS</span>
-    <span id="fbStatus">FB: INITIALISEREN</span>
+    <span id="fbStatus">FB: VERBINDEN...</span>
     <span id="clock">--:--:--</span>
   </div>
 
-  <div class="nav-tabs">
-    <button class="tab active" data-view="menu">MENU</button>
-    <button class="tab" data-view="vocht-invoer">VOCHT: INVOER</button>
-    <button class="tab" data-view="vocht-lijst">VOCHT: LIJST</button>
-    <button class="tab" data-view="vocht-grafiek">VOCHT: GRAFIEK</button>
-    <button class="tab" data-view="vocht-uf">VOCHT: UF</button>
-    <button class="tab" data-view="firebase">FIREBASE SYNC</button>
-  </div>
-
   <div class="frame">
-    <div class="kpi-grid">
-      <div class="box">
-        <div class="muted">VANDAAG (1000 ML)</div>
-        <div class="kpi" id="kpiToday">0 ml</div>
-        <span class="badge ok" id="badgeToday">OK</span>
+    <div class="box">
+      <div class="row" style="justify-content:space-between;">
+        <strong>FIREBASE DATA (mijnwindows)</strong>
+        <span class="muted" id="lastSync">Nog niet gesynchroniseerd</span>
       </div>
-      <div class="box">
-        <div class="muted">48 UUR (2000 ML)</div>
-        <div class="kpi" id="kpi48">0 ml</div>
-        <span class="badge ok" id="badge48">OK</span>
+      <div class="row">
+        <input id="fbPath" value="l_wagt/terminal_data" style="width:260px;">
+        <input id="fbAuth" placeholder="Auth token / secret (optioneel)" style="flex:1; min-width:220px;">
+        <button class="btn" onclick="saveConfig()">BEWAAR</button>
       </div>
-      <div class="box">
-        <div class="muted">UF ADVIES</div>
-        <div class="kpi" id="kpiUf">-- L</div>
-        <span class="badge ok" id="badgeUf">GEWICHT</span>
+      <textarea id="dataArea" placeholder='{"notitie":"..."}'></textarea>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn" onclick="pullData()">DOWNLOAD (FB -&gt; SCHERM)</button>
+        <button class="btn" onclick="pushData()">UPLOAD (SCHERM -&gt; FB)</button>
       </div>
+      <div class="muted" id="msg">Klaar.</div>
     </div>
-
-    <!-- VIEW: MENU -->
-    <section class="view" id="view-menu">
-      <div class="grid-2" id="menuGrid"></div>
-      <div class="row" style="margin-top:12px;">
-        <span>OPTIE &gt;</span>
-        <input id="cmdInput" placeholder="1..9" style="width:120px;">
-        <button class="btn" onclick="runCmd()">START</button>
-      </div>
-    </section>
-
-    <!-- VIEW: VOCHT INVOER -->
-    <section class="view" id="view-vocht-invoer" style="display:none;">
-      <div class="box">
-        <div class="row">
-          <select id="drinkType">
-            <option>Koffie</option><option>Thee</option><option>Water</option><option>Ranja</option><option>Fris</option>
-          </select>
-          <input id="drinkNote" placeholder="Notitie">
-        </div>
-        <div class="pos-grid" id="posGrid"></div>
-        <div class="row">
-          <input type="number" id="customMl" placeholder="Eigen ml" style="width:140px;">
-          <button class="btn" onclick="addCustomMl()">TOEVOEGEN</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW: VOCHT LIJST -->
-    <section class="view" id="view-vocht-lijst" style="display:none;">
-      <div class="box">
-        <div class="row" style="justify-content:space-between;">
-          <strong>VOCHTLIJST</strong>
-          <button class="btn" onclick="syncFromFirebase()">SYNC NU</button>
-        </div>
-        <table>
-          <thead><tr><th>Tijd</th><th>Soort</th><th>Ml</th><th>Notitie</th><th>X</th></tr></thead>
-          <tbody id="logBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- VIEW: VOCHT GRAFIEK -->
-    <section class="view" id="view-vocht-grafiek" style="display:none;">
-      <div class="box">
-        <strong>DAGTOTALEN (LAATSTE 7 DAGEN)</strong>
-        <canvas id="chart" width="900" height="240"></canvas>
-      </div>
-    </section>
-
-    <!-- VIEW: VOCHT UF -->
-    <section class="view" id="view-vocht-uf" style="display:none;">
-      <div class="box">
-        <div class="row">
-          <label>Droog (kg): <input type="number" step="0.1" id="dryWeight" style="width:110px;"></label>
-          <label>Pre (kg): <input type="number" step="0.1" id="preWeight" style="width:110px;"></label>
-          <button class="btn" onclick="saveWeights()">OPSLAAN</button>
-        </div>
-        <div class="muted">Formule: pre - dry + 0.3 | Groen &lt; 4.0 | Oranje &gt;= 4.0 | Rood &gt;= 4.5</div>
-      </div>
-    </section>
-
-    <!-- VIEW: FIREBASE -->
-    <section class="view" id="view-firebase" style="display:none;">
-      <div class="box">
-        <div class="row">
-          <input id="fbUrl" style="flex:1; min-width:260px;">
-        </div>
-        <div class="row">
-          <input id="fbAuth" placeholder="Database secret / auth token (optioneel)" style="flex:1; min-width:260px;">
-          <input id="fbPath" style="width:220px;">
-        </div>
-        <div class="row">
-          <button class="btn" onclick="saveFbConfig()">OPSLAAN</button>
-          <button class="btn" onclick="pushToFirebase()">UPLOAD NAAR FIREBASE</button>
-          <button class="btn" onclick="syncFromFirebase()">DOWNLOAD VAN FIREBASE</button>
-        </div>
-        <div class="muted" id="fbMsg">Project: mijnwindows (europe-west1).</div>
-      </div>
-    </section>
   </div>
 
   <div class="fkey-bar">
-    <button class="fkey" onclick="switchView('menu')">F1: MENU</button>
-    <button class="fkey" onclick="switchView('vocht-invoer')">F2: INVOER</button>
+    <button class="fkey" onclick="pullData()">F5: SYNC</button>
     <button class="fkey" onclick="cycleTheme()">F4: KLEUR</button>
-    <button class="fkey" onclick="syncFromFirebase()">F5: SYNC</button>
     <button class="fkey" onclick="toggleFs()">F11: VOLLEDIG</button>
   </div>
 
@@ -210,246 +106,87 @@
     appId: "1:252947278224:web:fe17c9399bab86817bab15"
   };
 
-  const POS_ML = [50, 75, 100, 130, 150, 200, 250, 330, 500];
   const THEMES = ["", "theme-green", "theme-amber"];
-  const DEFAULT_PROGS = [
-    { name: "VOCHT INVOER", desc: "POS ml invoer", action: () => switchView("vocht-invoer") },
-    { name: "VOCHT LIJST", desc: "Alle regels", action: () => switchView("vocht-lijst") },
-    { name: "VOCHT GRAFIEK", desc: "7-dagen overzicht", action: () => switchView("vocht-grafiek") },
-    { name: "UF & GEWICHT", desc: "Berekening", action: () => switchView("vocht-uf") },
-    { name: "GOOGLE SHEETS", desc: "Extern", url: "https://sheets.google.com" },
-    { name: "GOOGLE DRIVE", desc: "Extern", url: "https://drive.google.com" }
-  ];
+  let themeIdx = parseInt(localStorage.getItem("mw_theme") || "0", 10);
+  let cfg = JSON.parse(localStorage.getItem("mw_fb_cfg") || '{"path":"l_wagt/terminal_data","auth":""}');
 
-  const savedFb = JSON.parse(localStorage.getItem("fb_os_fb") || "null");
-  let state = {
-    entries: JSON.parse(localStorage.getItem("fb_os_entries") || "[]"),
-    weights: JSON.parse(localStorage.getItem("fb_os_weights") || '{"dry":109,"pre":null}'),
-    theme: parseInt(localStorage.getItem("fb_os_theme") || "0", 10),
-    fb: {
-      url: (savedFb && savedFb.url) || FIREBASE_CONFIG.databaseURL,
-      auth: (savedFb && savedFb.auth) || "",
-      path: (savedFb && savedFb.path) || "l_wagt/mijnwindows_vocht"
-    }
-  };
-
-  function persistLocal() {
-    localStorage.setItem("fb_os_entries", JSON.stringify(state.entries));
-    localStorage.setItem("fb_os_weights", JSON.stringify(state.weights));
-    localStorage.setItem("fb_os_theme", String(state.theme));
-    localStorage.setItem("fb_os_fb", JSON.stringify(state.fb));
-  }
-
-  function fbEndpoint() {
-    const base = (state.fb.url || "").replace(/\/+$/, "");
-    const path = (state.fb.path || "l_wagt/mijnwindows_vocht").replace(/^\/+|\/+$/g, "");
-    if (!base) return null;
-    const q = state.fb.auth ? `?auth=${encodeURIComponent(state.fb.auth)}` : "";
+  function endpoint() {
+    const base = FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
+    const path = (cfg.path || "l_wagt/terminal_data").replace(/^\/+|\/+$/g, "");
+    const q = cfg.auth ? `?auth=${encodeURIComponent(cfg.auth)}` : "";
     return `${base}/${path}.json${q}`;
   }
 
-  async function pushToFirebase() {
-    const ep = fbEndpoint();
-    if (!ep) return setFbMsg("Geen Firebase URL ingesteld.");
-    try {
-      const res = await fetch(ep, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          project: FIREBASE_CONFIG.projectId,
-          entries: state.entries,
-          weights: state.weights,
-          updatedAt: new Date().toISOString()
-        })
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      document.getElementById("fbStatus").textContent = "FB: VERBONDEN";
-      setFbMsg("Geüpload naar mijnwindows.");
-    } catch (err) {
-      document.getElementById("fbStatus").textContent = "FB: FOUT";
-      setFbMsg("Upload mislukt: " + err.message);
-    }
+  function setMsg(t) { document.getElementById("msg").textContent = t; }
+
+  function saveConfig() {
+    cfg.path = document.getElementById("fbPath").value.trim() || "l_wagt/terminal_data";
+    cfg.auth = document.getElementById("fbAuth").value.trim();
+    localStorage.setItem("mw_fb_cfg", JSON.stringify(cfg));
+    setMsg("Pad/auth opgeslagen.");
   }
 
-  async function syncFromFirebase() {
-    const ep = fbEndpoint();
-    if (!ep) return setFbMsg("Geen Firebase URL ingesteld.");
+  async function pullData() {
     try {
-      const res = await fetch(ep);
+      const res = await fetch(endpoint());
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
-      if (data) {
-        if (Array.isArray(data.entries)) state.entries = data.entries;
-        if (data.weights) state.weights = data.weights;
-        persistLocal();
-        renderAll();
+      const txt = JSON.stringify(data ?? {}, null, 2);
+      document.getElementById("dataArea").value = txt;
+      localStorage.setItem("mw_cache", txt);
+      document.getElementById("fbStatus").textContent = "FB: VERBONDEN";
+      document.getElementById("lastSync").textContent = "Sync: " + new Date().toLocaleTimeString("nl-NL");
+      setMsg("Data opgehaald uit mijnwindows.");
+    } catch (e) {
+      document.getElementById("fbStatus").textContent = "FB: FOUT";
+      const cached = localStorage.getItem("mw_cache");
+      if (cached && !document.getElementById("dataArea").value) {
+        document.getElementById("dataArea").value = cached;
       }
-      document.getElementById("fbStatus").textContent = "FB: GESYNCED";
-      setFbMsg("Gedownload van mijnwindows.");
-    } catch (err) {
-      document.getElementById("fbStatus").textContent = "FB: OFFLINE";
-      setFbMsg("Sync mislukt (lokale data actief): " + err.message);
+      setMsg("Download mislukt: " + e.message);
     }
   }
 
-  function saveFbConfig() {
-    state.fb.url = document.getElementById("fbUrl").value.trim() || FIREBASE_CONFIG.databaseURL;
-    state.fb.auth = document.getElementById("fbAuth").value.trim();
-    state.fb.path = document.getElementById("fbPath").value.trim() || "l_wagt/mijnwindows_vocht";
-    persistLocal();
-    setFbMsg("Firebase-instellingen opgeslagen.");
-  }
-
-  function setFbMsg(m) { document.getElementById("fbMsg").textContent = m; }
-
-  function switchView(view) {
-    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
-    document.querySelectorAll(".view").forEach(v => v.style.display = v.id === "view-" + view ? "block" : "none");
-    if (view === "vocht-grafiek") drawChart();
-  }
-
-  function renderMenu() {
-    const g = document.getElementById("menuGrid");
-    g.innerHTML = "";
-    DEFAULT_PROGS.forEach((p, i) => {
-      const d = document.createElement("button");
-      d.className = "btn";
-      d.style.textAlign = "left";
-      d.innerHTML = `[${i+1}] ${p.name} <div class="muted">${p.desc}</div>`;
-      d.onclick = () => p.action ? p.action() : window.open(p.url, "_blank");
-      g.appendChild(d);
-    });
-  }
-
-  function runCmd() {
-    const n = parseInt(document.getElementById("cmdInput").value.trim(), 10);
-    document.getElementById("cmdInput").value = "";
-    if (n >= 1 && n <= DEFAULT_PROGS.length) {
-      const p = DEFAULT_PROGS[n - 1];
-      p.action ? p.action() : window.open(p.url, "_blank");
+  async function pushData() {
+    const raw = document.getElementById("dataArea").value.trim() || "{}";
+    let payload;
+    try {
+      payload = JSON.parse(raw);
+    } catch {
+      payload = { text: raw, updatedAt: new Date().toISOString() };
+    }
+    try {
+      const res = await fetch(endpoint(), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      localStorage.setItem("mw_cache", JSON.stringify(payload, null, 2));
+      document.getElementById("fbStatus").textContent = "FB: VERBONDEN";
+      document.getElementById("lastSync").textContent = "Sync: " + new Date().toLocaleTimeString("nl-NL");
+      setMsg("Data weggeschreven naar mijnwindows.");
+    } catch (e) {
+      document.getElementById("fbStatus").textContent = "FB: FOUT";
+      setMsg("Upload mislukt: " + e.message);
     }
   }
 
-  function addEntry(ml) {
-    const type = document.getElementById("drinkType").value;
-    const note = document.getElementById("drinkNote").value.trim();
-    state.entries.unshift({ id: Date.now(), ts: new Date().toISOString(), type, ml: Number(ml), note });
-    document.getElementById("drinkNote").value = "";
-    persistLocal();
-    renderAll();
-    pushToFirebase();
+  function applyTheme() { document.body.className = THEMES[themeIdx] || ""; }
+  function cycleTheme() {
+    themeIdx = (themeIdx + 1) % THEMES.length;
+    localStorage.setItem("mw_theme", String(themeIdx));
+    applyTheme();
   }
-
-  function addCustomMl() {
-    const v = Number(document.getElementById("customMl").value);
-    if (v > 0) { addEntry(v); document.getElementById("customMl").value = ""; }
-  }
-
-  function deleteEntry(id) {
-    state.entries = state.entries.filter(e => e.id !== id);
-    persistLocal();
-    renderAll();
-    pushToFirebase();
-  }
-
-  function saveWeights() {
-    const dry = parseFloat(document.getElementById("dryWeight").value);
-    const pre = parseFloat(document.getElementById("preWeight").value);
-    state.weights = { dry: isNaN(dry) ? 109 : dry, pre: isNaN(pre) ? null : pre };
-    persistLocal();
-    renderAll();
-    pushToFirebase();
-  }
-
-  function renderAll() {
-    const now = Date.now();
-    const dayStart = new Date(); dayStart.setHours(0,0,0,0);
-    const todayMl = state.entries.filter(e => new Date(e.ts) >= dayStart).reduce((s,e)=>s+e.ml,0);
-    const h48Ml = state.entries.filter(e => now - new Date(e.ts).getTime() <= 48*3600*1000).reduce((s,e)=>s+e.ml,0);
-
-    document.getElementById("kpiToday").textContent = `${todayMl} ml`;
-    const bToday = document.getElementById("badgeToday");
-    bToday.textContent = todayMl >= 1000 ? "LIMIET" : (todayMl >= 850 ? "BIJNA" : "OK");
-    bToday.className = "badge " + (todayMl >= 1000 ? "crit" : (todayMl >= 850 ? "warn" : "ok"));
-
-    document.getElementById("kpi48").textContent = `${h48Ml} ml`;
-    const b48 = document.getElementById("badge48");
-    b48.textContent = h48Ml >= 2000 ? "LIMIET" : "OK";
-    b48.className = "badge " + (h48Ml >= 2000 ? "crit" : "ok");
-
-    document.getElementById("dryWeight").value = state.weights.dry ?? 109;
-    document.getElementById("preWeight").value = state.weights.pre ?? "";
-    const kpiUf = document.getElementById("kpiUf");
-    const bUf = document.getElementById("badgeUf");
-    if (state.weights.pre !== null && state.weights.dry !== null) {
-      const uf = state.weights.pre - state.weights.dry + 0.3;
-      kpiUf.textContent = `${uf.toFixed(1)} L`;
-      bUf.textContent = uf >= 4.5 ? "ROOD" : (uf >= 4.0 ? "ORANJE" : "GROEN");
-      bUf.className = "badge " + (uf >= 4.5 ? "crit" : (uf >= 4.0 ? "warn" : "ok"));
-    } else {
-      kpiUf.textContent = "-- L"; bUf.textContent = "GEWICHT"; bUf.className = "badge warn";
-    }
-
-    document.getElementById("logBody").innerHTML = state.entries.map(e => {
-      const d = new Date(e.ts);
-      const t = d.toLocaleDateString("nl-NL") + " " + d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
-      return `<tr><td>${t}</td><td>${e.type}</td><td>${e.ml} ml</td><td>${e.note||""}</td><td><button class="btn" onclick="deleteEntry(${e.id})">X</button></td></tr>`;
-    }).join("");
-
-    document.getElementById("fbUrl").value = state.fb.url || FIREBASE_CONFIG.databaseURL;
-    document.getElementById("fbAuth").value = state.fb.auth || "";
-    document.getElementById("fbPath").value = state.fb.path || "l_wagt/mijnwindows_vocht";
-    drawChart();
-  }
-
-  function drawChart() {
-    const c = document.getElementById("chart");
-    const ctx = c.getContext("2d");
-    ctx.clearRect(0,0,c.width,c.height);
-    const days = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - i);
-      const next = new Date(d); next.setDate(next.getDate() + 1);
-      const sum = state.entries.filter(e => { const t = new Date(e.ts); return t >= d && t < next; }).reduce((s,e)=>s+e.ml,0);
-      days.push({ label: d.toLocaleDateString("nl-NL",{weekday:"short"}), sum });
-    }
-    const maxVal = Math.max(1200, ...days.map(d => d.sum));
-    const pad = 40, w = c.width - pad*2, h = c.height - pad*2;
-    const y1000 = pad + h - (1000 / maxVal) * h;
-    ctx.strokeStyle = "#f39c12"; ctx.setLineDash([6,6]);
-    ctx.beginPath(); ctx.moveTo(pad, y1000); ctx.lineTo(pad+w, y1000); ctx.stroke();
-    ctx.setLineDash([]);
-    const bw = w / days.length * 0.65;
-    days.forEach((d,i) => {
-      const x = pad + i*(w/days.length) + (w/days.length - bw)/2;
-      const bh = (d.sum / maxVal)*h;
-      const y = pad + h - bh;
-      ctx.fillStyle = d.sum >= 1000 ? "#e74c3c" : "#2ecc71";
-      ctx.fillRect(x, y, bw, bh);
-      ctx.fillStyle = "#ffffff"; ctx.font = "15px Courier New";
-      ctx.fillText(d.label, x, c.height - 10);
-      ctx.fillText(`${d.sum}`, x, Math.max(16, y - 4));
-    });
-  }
-
-  function applyTheme() { document.body.className = THEMES[state.theme] || ""; }
-  function cycleTheme() { state.theme = (state.theme + 1) % THEMES.length; persistLocal(); applyTheme(); }
   function toggleFs() {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
     else document.exitFullscreen?.().catch(()=>{});
   }
 
-  document.querySelectorAll(".tab").forEach(t => t.onclick = () => switchView(t.dataset.view));
-  const posGrid = document.getElementById("posGrid");
-  POS_ML.forEach(ml => { const b = document.createElement("button"); b.className = "btn"; b.textContent = `+${ml}`; b.onclick = () => addEntry(ml); posGrid.appendChild(b); });
-
   document.addEventListener("keydown", (e) => {
-    if (e.key === "F1") { e.preventDefault(); switchView("menu"); }
-    if (e.key === "F2") { e.preventDefault(); switchView("vocht-invoer"); }
+    if (e.key === "F5") { e.preventDefault(); pullData(); }
     if (e.key === "F4") { e.preventDefault(); cycleTheme(); }
-    if (e.key === "F5") { e.preventDefault(); syncFromFirebase(); }
     if (e.key === "F11") { e.preventDefault(); toggleFs(); }
-    if (e.key === "Enter" && document.activeElement.id === "cmdInput") runCmd();
   });
 
   document.addEventListener("pointerdown", () => {
@@ -464,10 +201,10 @@
     document.getElementById("clock").textContent = `${n.toLocaleDateString("nl-NL")} ${n.toLocaleTimeString("nl-NL",{hour12:false})}`;
   }, 1000);
 
+  document.getElementById("fbPath").value = cfg.path || "l_wagt/terminal_data";
+  document.getElementById("fbAuth").value = cfg.auth || "";
   applyTheme();
-  renderMenu();
-  renderAll();
-  syncFromFirebase();
+  pullData();
 </script>
 </body>
 </html>
