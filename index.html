@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>INTRANET TERMINAL v2.1</title>
+<title>INTRANET TERMINAL v2.2</title>
 <style>
   :root {
     /* Standaard: IBM / Philips Terminal Blauw */
@@ -53,6 +53,12 @@
     padding: 0;
   }
 
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+  }
+
   body {
     background-color: var(--bg);
     color: var(--fg);
@@ -72,10 +78,28 @@
     padding: 8px 16px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
     font-weight: bold;
     border-bottom: 2px solid var(--border);
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .fs-hint {
+    background: var(--status-fg);
+    color: var(--status-bg);
+    padding: 2px 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    animation: blink 1.2s step-end infinite;
+  }
+
+  .fs-hint.hidden {
+    display: none;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0.35; }
   }
 
   /* Hoofdscherm met dubbele kaderlijn */
@@ -304,6 +328,7 @@
   <!-- Bovenste balk -->
   <div class="top-bar">
     <span>L. WAGT INTRANET // TERMINAL 01</span>
+    <span id="fsHint" class="fs-hint" onclick="enterFullscreen()">[KLIK = VOLLEDIG SCHERM]</span>
     <span id="clock">--:--:--</span>
   </div>
 
@@ -330,6 +355,7 @@
     <button class="fkey-btn" onclick="cycleTheme()">F4: KLEUR</button>
     <button class="fkey-btn" onclick="toggleEditMode()" id="editBtn">F8: VERWIJDEREN</button>
     <button class="fkey-btn" onclick="resetDefaults()">F10: HERSTEL</button>
+    <button class="fkey-btn" onclick="toggleFullscreen()">F11: VOLLEDIG</button>
   </div>
 
   <!-- Popup om een proggie toe te voegen -->
@@ -371,7 +397,86 @@
   let programs = JSON.parse(localStorage.getItem("intranet_programs")) || DEFAULT_PROGRAMS;
   let themeIndex = parseInt(localStorage.getItem("intranet_theme") || "0", 10);
   let editMode = false;
+  let autoFsEnabled = localStorage.getItem("intranet_autofs") !== "false";
 
+  /* Volledig scherm beheer */
+  function isFullscreen() {
+    return !!(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.msFullscreenElement
+    );
+  }
+
+  function enterFullscreen() {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req && !isFullscreen()) {
+      const p = req.call(el);
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {});
+      }
+    }
+  }
+
+  function exitFullscreen() {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (exit && isFullscreen()) {
+      const p = exit.call(document);
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {});
+      }
+    }
+  }
+
+  function toggleFullscreen() {
+    if (isFullscreen()) {
+      autoFsEnabled = false;
+      localStorage.setItem("intranet_autofs", "false");
+      exitFullscreen();
+      setStatus("VOLLEDIG SCHERM UIT");
+    } else {
+      autoFsEnabled = true;
+      localStorage.setItem("intranet_autofs", "true");
+      enterFullscreen();
+      setStatus("VOLLEDIG SCHERM AAN");
+    }
+  }
+
+  function updateFsHint() {
+    const hint = document.getElementById("fsHint");
+    if (isFullscreen()) {
+      hint.classList.add("hidden");
+    } else {
+      hint.classList.remove("hidden");
+    }
+  }
+
+  // Probeer direct bij laden (werkt in sommige kiosk-browsers)
+  window.addEventListener("load", () => {
+    if (autoFsEnabled) {
+      enterFullscreen();
+    }
+    updateFsHint();
+  });
+
+  // Na een refresh: spring direct in volledig scherm bij de eerste klik/tik of toetsaanslag
+  function triggerAutoFullscreen() {
+    if (autoFsEnabled && !isFullscreen()) {
+      enterFullscreen();
+    }
+  }
+  document.addEventListener("pointerdown", triggerAutoFullscreen, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") {
+      triggerAutoFullscreen();
+    }
+  });
+
+  document.addEventListener("fullscreenchange", updateFsHint);
+  document.addEventListener("webkitfullscreenchange", updateFsHint);
+
+  /* Thema & Klok */
   function applyTheme() {
     document.body.className = THEMES[themeIndex] || "";
     setStatus("SCHERMKLEUR: " + THEME_NAMES[themeIndex]);
@@ -394,6 +499,7 @@
     document.getElementById("clock").textContent = `${d}  ${t}`;
   }
 
+  /* Menu renderen */
   function renderMenu() {
     const list = document.getElementById("menuList");
     list.innerHTML = "";
@@ -505,7 +611,7 @@
     }
   }
 
-  // Toetsenbord-sneltoetsen (F2, F4, F8, F10, Enter, Esc)
+  // Toetsenbord-sneltoetsen
   document.addEventListener("keydown", (e) => {
     const modalOpen = document.getElementById("addModal").classList.contains("open");
     if (modalOpen) {
@@ -517,12 +623,14 @@
     if (e.key === "F4") { e.preventDefault(); cycleTheme(); }
     if (e.key === "F8") { e.preventDefault(); toggleEditMode(); }
     if (e.key === "F10") { e.preventDefault(); resetDefaults(); }
+    if (e.key === "F11") { e.preventDefault(); toggleFullscreen(); }
   });
 
   // Start
   applyTheme();
   renderMenu();
   updateClock();
+  updateFsHint();
   setInterval(updateClock, 1000);
 </script>
 </body>
