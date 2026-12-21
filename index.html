@@ -13,10 +13,9 @@
       --w2k-dark-shadow: #404040;
       --w2k-title-active-1: #0a246a;
       --w2k-title-active-2: #a6caf0;
-      --w2k-title-inactive-1: #808080;
-      --w2k-title-inactive-2: #c0c0c0;
       --w2k-text: #000000;
       --w2k-ok: #008000;
+      --w2k-warn: #c77700;
       --w2k-err: #b00000;
     }
 
@@ -95,11 +94,11 @@
     /* ===== WINDOWS 2000 VENSTERS ===== */
     .w2k-window {
       position: absolute;
-      top: 18px;
+      top: 10px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(94vw, 520px);
-      max-height: calc(100% - 36px);
+      width: min(96vw, 620px);
+      max-height: calc(100% - 20px);
       display: none;
       flex-direction: column;
       background: var(--w2k-face);
@@ -107,7 +106,7 @@
       border-left: 2px solid var(--w2k-highlight);
       border-right: 2px solid var(--w2k-dark-shadow);
       border-bottom: 2px solid var(--w2k-dark-shadow);
-      box-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.45);
       z-index: 10;
     }
 
@@ -124,7 +123,7 @@
       color: #ffffff;
       font-weight: bold;
       font-size: 15px;
-      cursor: move;
+      flex-shrink: 0;
     }
 
     .w2k-titlebar-left {
@@ -164,7 +163,7 @@
     }
 
     .w2k-body {
-      padding: 14px;
+      padding: 12px;
       overflow-y: auto;
       user-select: text;
     }
@@ -172,23 +171,29 @@
     fieldset {
       border: 1px solid var(--w2k-shadow);
       box-shadow: inset 1px 1px 0 var(--w2k-highlight);
-      padding: 12px;
+      padding: 10px 12px;
       margin: 0 0 12px 0;
     }
 
     legend {
       padding: 0 6px;
       font-weight: bold;
+      font-size: 14px;
     }
 
     label {
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       font-weight: bold;
+      font-size: 14px;
     }
 
     input[type="text"],
-    input[type="url"] {
+    input[type="url"],
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    select {
       width: 100%;
       padding: 8px;
       font-family: Tahoma, Arial, sans-serif;
@@ -201,6 +206,18 @@
       border-bottom: 2px solid var(--w2k-highlight);
     }
 
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .col {
+      flex: 1;
+    }
+    .field {
+      margin-bottom: 10px;
+    }
+
     .btn-row {
       display: flex;
       flex-wrap: wrap;
@@ -209,9 +226,9 @@
     }
 
     .w2k-btn {
-      padding: 9px 14px;
+      padding: 8px 14px;
       font-family: Tahoma, Arial, sans-serif;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: bold;
       background: var(--w2k-face);
       color: #000000;
@@ -229,23 +246,185 @@
       border-bottom: 2px solid var(--w2k-highlight);
     }
 
+    .w2k-btn:disabled {
+      color: var(--w2k-shadow);
+      cursor: not-allowed;
+    }
+
+    .w2k-btn.primary-action {
+      flex: 2;
+    }
+
+    .w2k-btn.active-tab-btn {
+      background: #0a246a;
+      color: #ffffff;
+    }
+
+    /* ===== WINDOWS 2000 TABS ===== */
+    .w2k-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: -1px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .w2k-tab-btn {
+      padding: 7px 14px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      font-weight: bold;
+      background: var(--w2k-face);
+      color: #000000;
+      border-top: 2px solid var(--w2k-highlight);
+      border-left: 2px solid var(--w2k-highlight);
+      border-right: 2px solid var(--w2k-dark-shadow);
+      border-bottom: none;
+      cursor: pointer;
+    }
+
+    .w2k-tab-btn.active {
+      background: var(--w2k-face);
+      padding-bottom: 9px;
+      margin-bottom: -2px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .w2k-tab-panel {
+      display: none;
+      border-top: 2px solid var(--w2k-highlight);
+      border-left: 2px solid var(--w2k-highlight);
+      border-right: 2px solid var(--w2k-dark-shadow);
+      border-bottom: 2px solid var(--w2k-dark-shadow);
+      padding: 12px;
+      background: var(--w2k-face);
+    }
+
+    .w2k-tab-panel.active {
+      display: block;
+    }
+
+    /* ===== VOCHT METER & GRAFIEK ===== */
+    .meter-top, .meter-bottom {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 14px;
+      gap: 8px;
+    }
+    .meter-bottom {
+      margin-top: 6px;
+      font-size: 13.5px;
+    }
+    .over-limiet {
+      color: var(--w2k-err) !important;
+    }
+    .w2k-progress-track {
+      width: 100%;
+      height: 18px;
+      background: #ffffff;
+      border-top: 2px solid var(--w2k-dark-shadow);
+      border-left: 2px solid var(--w2k-dark-shadow);
+      border-right: 2px solid var(--w2k-highlight);
+      border-bottom: 2px solid var(--w2k-highlight);
+      margin-top: 6px;
+      padding: 2px;
+    }
+    .w2k-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #22c55e;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .custom-panel {
+      display: none;
+      background: #e9e6de;
+      border: 1px dashed #0a246a;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .custom-panel.active {
+      display: block;
+    }
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      margin-bottom: 0;
+      font-size: 13.5px;
+      font-weight: normal;
+      cursor: pointer;
+    }
+    .check-label input {
+      width: 18px;
+      height: 18px;
+    }
+
     .status-box {
       margin-top: 10px;
-      padding: 10px;
+      padding: 8px 10px;
       background: #ffffff;
       border-top: 2px solid var(--w2k-dark-shadow);
       border-left: 2px solid var(--w2k-dark-shadow);
       border-right: 2px solid var(--w2k-highlight);
       border-bottom: 2px solid var(--w2k-highlight);
       font-family: "Courier New", monospace;
-      font-size: 14px;
-      min-height: 44px;
+      font-size: 13.5px;
+      min-height: 36px;
       white-space: pre-wrap;
       word-break: break-word;
     }
-
     .status-ok { color: var(--w2k-ok); font-weight: bold; }
     .status-err { color: var(--w2k-err); font-weight: bold; }
+
+    .periode-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chart-canvas-wrap {
+      background: #ffffff;
+      border-top: 2px solid var(--w2k-dark-shadow);
+      border-left: 2px solid var(--w2k-dark-shadow);
+      border-right: 2px solid var(--w2k-highlight);
+      border-bottom: 2px solid var(--w2k-highlight);
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+    canvas.staaf-grafiek {
+      width: 100%;
+      height: 180px;
+      display: block;
+    }
+    .grafiek-rij {
+      background: #ffffff;
+      border: 1px solid var(--w2k-shadow);
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+    .grafiek-kop {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .grafiek-balk-track {
+      width: 100%;
+      height: 12px;
+      background: #d4d0c8;
+      border-top: 1px solid var(--w2k-dark-shadow);
+      border-left: 1px solid var(--w2k-dark-shadow);
+      overflow: hidden;
+    }
+    .grafiek-balk-fill {
+      height: 100%;
+      width: 0%;
+    }
 
     /* ===== STARTMENU ===== */
     #start-menu {
@@ -262,10 +441,7 @@
       box-shadow: 2px 2px 0 rgba(0,0,0,0.45);
       z-index: 100;
     }
-
-    #start-menu.open {
-      display: flex;
-    }
+    #start-menu.open { display: flex; }
 
     .start-sidebar {
       width: 30px;
@@ -280,7 +456,6 @@
       display: flex;
       align-items: center;
     }
-
     .start-items {
       flex: 1;
       padding: 4px;
@@ -288,22 +463,19 @@
       flex-direction: column;
       gap: 2px;
     }
-
     .start-item {
-      padding: 10px 10px;
+      padding: 10px;
       display: flex;
       align-items: center;
       gap: 10px;
       cursor: pointer;
       font-size: 15px;
     }
-
     .start-item:hover,
     .start-item:active {
       background: #0a246a;
       color: #ffffff;
     }
-
     .start-sep {
       height: 1px;
       background: var(--w2k-shadow);
@@ -326,7 +498,6 @@
       gap: 6px;
       z-index: 99;
     }
-
     #start-btn {
       height: 34px;
       padding: 0 12px;
@@ -342,21 +513,18 @@
       gap: 6px;
       cursor: pointer;
     }
-
     #start-btn.active {
       border-top: 2px solid var(--w2k-dark-shadow);
       border-left: 2px solid var(--w2k-dark-shadow);
       border-right: 2px solid var(--w2k-highlight);
       border-bottom: 2px solid var(--w2k-highlight);
     }
-
     #taskbar-tasks {
       flex: 1;
       display: flex;
       gap: 4px;
       overflow-x: auto;
     }
-
     .task-btn {
       height: 32px;
       padding: 0 10px;
@@ -373,7 +541,30 @@
       cursor: pointer;
       white-space: nowrap;
     }
-
+    #fullscreen-btn {
+      height: 32px;
+      min-width: 38px;
+      padding: 0 8px;
+      font-size: 16px;
+      font-weight: bold;
+      background: var(--w2k-face);
+      color: #000000;
+      border-top: 2px solid var(--w2k-highlight);
+      border-left: 2px solid var(--w2k-highlight);
+      border-right: 2px solid var(--w2k-dark-shadow);
+      border-bottom: 2px solid var(--w2k-dark-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    #fullscreen-btn.active,
+    #fullscreen-btn:active {
+      border-top: 2px solid var(--w2k-dark-shadow);
+      border-left: 2px solid var(--w2k-dark-shadow);
+      border-right: 2px solid var(--w2k-highlight);
+      border-bottom: 2px solid var(--w2k-highlight);
+    }
     #tray {
       height: 32px;
       padding: 0 10px;
@@ -387,7 +578,6 @@
       font-size: 14px;
       white-space: nowrap;
     }
-
     .conn-dot {
       width: 10px;
       height: 10px;
@@ -403,6 +593,11 @@
 
   <!-- ===== BUREAUBLAD ===== -->
   <div id="desktop" onclick="closeStartMenu()">
+    <div class="desktop-icon" onclick="openWindow('win-vocht')">
+      <div class="icon-box">💧</div>
+      <span>Vocht.exe</span>
+    </div>
+
     <div class="desktop-icon" onclick="openWindow('win-config')">
       <div class="icon-box">⚙️</div>
       <span>Configuratie.cpl</span>
@@ -414,28 +609,132 @@
     </div>
   </div>
 
+  <!-- ===== VENSTER: VOCHT.EXE ===== -->
+  <div id="win-vocht" class="w2k-window" onclick="focusWindow('win-vocht')">
+    <div class="w2k-titlebar">
+      <div class="w2k-titlebar-left">💧 Vocht.exe - Blad Vocht</div>
+      <div class="w2k-win-controls">
+        <button class="w2k-ctrl-btn" onclick="laadVochtGegevens()" title="Synchroniseren">↻</button>
+        <button class="w2k-ctrl-btn" onclick="closeWindow('win-vocht', event)">✕</button>
+      </div>
+    </div>
+    <div class="w2k-body">
+      <div class="w2k-tabs">
+        <button type="button" id="vochtTabBtnInvoer" class="w2k-tab-btn active" onclick="wisselVochtTab('invoer')">Invoer</button>
+        <button type="button" id="vochtTabBtnGrafiek" class="w2k-tab-btn" onclick="wisselVochtTab('grafiek')">Grafiek</button>
+      </div>
+
+      <!-- TAB: INVOER -->
+      <div id="vochtTabInvoer" class="w2k-tab-panel active">
+        <fieldset>
+          <legend>Daglimiet (Blad Vocht)</legend>
+          <div class="meter-top">
+            <span>Gedronken:</span>
+            <span id="gedronkenTekst">0 / 1000 ml</span>
+          </div>
+          <div class="w2k-progress-track">
+            <div id="meterBalk" class="w2k-progress-fill"></div>
+          </div>
+          <div class="meter-bottom">
+            <span>Over daglimiet:</span>
+            <span id="overTekst">1000 ml</span>
+          </div>
+        </fieldset>
+
+        <div class="row">
+          <div class="col">
+            <label for="datum">Datum inname</label>
+            <input type="date" id="datum" onchange="laadVochtGegevens()" />
+          </div>
+          <div class="col">
+            <label for="tijd">Tijd inname</label>
+            <input type="time" id="tijd" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="produktSelect">Produkt</label>
+          <select id="produktSelect" onchange="bijProduktKeuze()">
+            <option value="">Laden uit Vocht...</option>
+          </select>
+        </div>
+
+        <div id="customProduktPanel" class="custom-panel">
+          <label for="customProduktInput">Nieuw Custom Produkt</label>
+          <input type="text" id="customProduktInput" placeholder="Bijv. Bouillon, Melk, Soep..." />
+          <label class="check-label">
+            <input type="checkbox" id="opslaanProduktCheck" checked />
+            Toevoegen aan Instellingen (kolom A)
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="hoeveelheidSelect">Hoeveelheid (ml)</label>
+          <select id="hoeveelheidSelect" onchange="bijHoeveelheidKeuze()">
+            <option value="">Laden uit Vocht...</option>
+          </select>
+        </div>
+
+        <div id="customHoeveelheidPanel" class="custom-panel">
+          <label for="customHoeveelheidInput">Nieuwe Custom Hoeveelheid (ml)</label>
+          <input type="number" id="customHoeveelheidInput" min="1" step="1" placeholder="Bijv. 125" />
+          <label class="check-label">
+            <input type="checkbox" id="opslaanHoeveelheidCheck" checked />
+            Toevoegen aan Instellingen (kolom B)
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="w2k-btn" onclick="zetHuidigeDatumEnTijd(); laadVochtGegevens();">Nu</button>
+          <button type="button" id="opslaanBtn" class="w2k-btn primary-action" onclick="opslaanInvoer()">💾 Opslaan in Vocht</button>
+        </div>
+
+        <div id="vochtStatus" class="status-box">Gereed.</div>
+      </div>
+
+      <!-- TAB: GRAFIEK -->
+      <div id="vochtTabGrafiek" class="w2k-tab-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+          <strong id="grafiekTitel" style="font-size:14px;">Gedronken vs Daglimiet (blad Vocht)</strong>
+          <button type="button" class="w2k-btn" style="padding:4px 10px;font-size:13px;" onclick="laadVochtGegevens()">↻ Ververs</button>
+        </div>
+
+        <div class="periode-bar">
+          <button type="button" id="periodeDag" class="w2k-btn active-tab-btn" onclick="kiesPeriode('dag')">Dag</button>
+          <button type="button" id="periodeWeek" class="w2k-btn" onclick="kiesPeriode('week')">Week</button>
+          <button type="button" id="periodeMaand" class="w2k-btn" onclick="kiesPeriode('maand')">Maand</button>
+          <button type="button" id="periodeJaar" class="w2k-btn" onclick="kiesPeriode('jaar')">Jaar</button>
+        </div>
+
+        <div class="chart-canvas-wrap">
+          <canvas id="staafCanvas" class="staaf-grafiek" width="560" height="200"></canvas>
+        </div>
+
+        <div id="grafiekLijst" style="max-height:200px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== VENSTER: CONFIGURATIE.CPL ===== -->
   <div id="win-config" class="w2k-window" onclick="focusWindow('win-config')">
     <div class="w2k-titlebar">
-      <div class="w2k-titlebar-left">⚙️ Configuratie.cpl - Google Sheets</div>
+      <div class="w2k-titlebar-left">⚙️ Configuratie.cpl - Vocht URL</div>
       <div class="w2k-win-controls">
         <button class="w2k-ctrl-btn" onclick="closeWindow('win-config', event)">✕</button>
       </div>
     </div>
     <div class="w2k-body">
       <fieldset>
-        <legend>Google Apps Script Web-app URL</legend>
+        <legend>Apps Script Web-app URL (blad Vocht)</legend>
         <label for="scriptUrl">Plak hier jouw /exec URL:</label>
         <input type="url" id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
         <div class="btn-row">
           <button class="w2k-btn" onclick="saveUrl()">💾 Opslaan</button>
-          <button class="w2k-btn" onclick="testConnection()">🔌 Test verbinding (GET)</button>
-          <button class="w2k-btn" onclick="testWrite()">✍️ Test rij schrijven (POST)</button>
+          <button class="w2k-btn" onclick="laadVochtGegevens(); closeWindow('win-config', event); openWindow('win-vocht');">💧 Opslaan &amp; open Vocht.exe</button>
         </div>
       </fieldset>
-
       <label>Systeemlog / Status:</label>
-      <div id="configStatus" class="status-box">Wacht op actie...</div>
+      <div id="configStatus" class="status-box">Standaard Vocht URL geladen.</div>
     </div>
   </div>
 
@@ -452,8 +751,7 @@
         <legend>Systeeminformatie</legend>
         <p style="margin: 4px 0;"><strong>Systeem:</strong> L. Wagt Systems (Windows 2000 Web-Edition)</p>
         <p style="margin: 4px 0;"><strong>Database:</strong> Google Sheets via Apps Script</p>
-        <p style="margin: 4px 0;"><strong>Hosting:</strong> GitHub Pages (1 HTML-bestand)</p>
-        <p style="margin: 4px 0;"><strong>Versie:</strong> 1.0 (Basis + Configuratie.cpl)</p>
+        <p style="margin: 4px 0;"><strong>Geïnstalleerde proggies:</strong> Vocht.exe, Configuratie.cpl</p>
       </fieldset>
       <div class="btn-row">
         <button class="w2k-btn" onclick="closeWindow('win-about', event)">OK</button>
@@ -465,8 +763,10 @@
   <div id="start-menu">
     <div class="start-sidebar">L. Wagt 2000</div>
     <div class="start-items">
+      <div class="start-item" onclick="openWindow('win-vocht'); closeStartMenu();">💧 Vocht.exe</div>
       <div class="start-item" onclick="openWindow('win-config'); closeStartMenu();">⚙️ Configuratie.cpl</div>
       <div class="start-item" onclick="openWindow('win-about'); closeStartMenu();">💻 Systeeminfo</div>
+      <div class="start-item" onclick="toggleFullscreen(); closeStartMenu();">⛶ Volledig scherm</div>
       <div class="start-sep"></div>
       <div class="start-item" onclick="location.reload();">🔄 Opnieuw opstarten</div>
     </div>
@@ -476,6 +776,7 @@
   <div id="taskbar">
     <button id="start-btn" onclick="toggleStartMenu(event)">🪟 Start</button>
     <div id="taskbar-tasks"></div>
+    <button id="fullscreen-btn" onclick="toggleFullscreen()" title="Volledig scherm aan/uit">⛶</button>
     <div id="tray">
       <span id="connDot" class="conn-dot" title="Google Sheets status"></span>
       <span id="clock">00:00</span>
@@ -483,41 +784,67 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'lwagt_w2k_script_url';
+    const STANDAARD_VOCHT_URL = 'https://script.google.com/macros/s/AKfycbwPexCfKgfYnv-i9bT_Y7WJHBGCKmFivPhlesciSwe8qCaz77CyutpLXu3C-vmLJmy4/exec';
+    const URL_STORAGE_KEY = 'lwagt_vocht_script_url_v1';
+
     let topZ = 10;
+    let huidigePeriode = 'dag';
+    let laatsteGrafieken = { dag: [], week: [], maand: [], jaar: [] };
 
     // ===== INITIALISATIE =====
     window.addEventListener('DOMContentLoaded', () => {
       updateClock();
       setInterval(updateClock, 1000);
+      zetHuidigeDatumEnTijd();
 
-      const savedUrl = localStorage.getItem(STORAGE_KEY) || '';
-      if (savedUrl) {
-        document.getElementById('scriptUrl').value = savedUrl;
-        setStatus('Opgeslagen URL geladen. Klik op "Test verbinding".', '');
-      }
+      document.getElementById('scriptUrl').value = getScriptUrl();
+      document.addEventListener('fullscreenchange', updateFullscreenButton);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
 
-      // Open Configuratie direct bij eerste gebruik
-      if (!savedUrl) {
-        openWindow('win-config');
-      }
+      // Open Vocht.exe direct en haal data op
+      openWindow('win-vocht');
+      laadVochtGegevens();
     });
 
-    // ===== KLOK =====
-    function updateClock() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      document.getElementById('clock').textContent = `${hh}:${mm}`;
+    // ===== VOLLEDIG SCHERM =====
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
     }
 
-    // ===== STARTMENU =====
+    function toggleFullscreen() {
+      const el = document.documentElement;
+      if (!isFullscreen()) {
+        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+
+    function updateFullscreenButton() {
+      const btn = document.getElementById('fullscreen-btn');
+      if (isFullscreen()) {
+        btn.classList.add('active');
+        btn.textContent = '🗗';
+      } else {
+        btn.classList.remove('active');
+        btn.textContent = '⛶';
+      }
+    }
+
+    // ===== KLOK & STARTMENU =====
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent =
+        `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
     function toggleStartMenu(e) {
       e.stopPropagation();
       const menu = document.getElementById('start-menu');
       const btn = document.getElementById('start-btn');
-      const isOpen = menu.classList.toggle('open');
-      btn.classList.toggle('active', isOpen);
+      btn.classList.toggle('active', menu.classList.toggle('open'));
     }
 
     function closeStartMenu() {
@@ -552,8 +879,7 @@
     function renderTaskbar() {
       const container = document.getElementById('taskbar-tasks');
       container.innerHTML = '';
-      const openWins = document.querySelectorAll('.w2k-window.open');
-      openWins.forEach(win => {
+      document.querySelectorAll('.w2k-window.open').forEach(win => {
         const btn = document.createElement('button');
         btn.className = 'task-btn';
         btn.textContent = win.querySelector('.w2k-titlebar-left').textContent;
@@ -562,13 +888,17 @@
       });
     }
 
-    // ===== CONFIGURATIE & GOOGLE SHEETS TEST =====
-    function setStatus(msg, type) {
+    // ===== URL CONFIGURATIE =====
+    function getScriptUrl() {
+      return (localStorage.getItem(URL_STORAGE_KEY) || STANDAARD_VOCHT_URL || '').trim();
+    }
+
+    function saveUrl() {
+      const val = document.getElementById('scriptUrl').value.trim();
+      localStorage.setItem(URL_STORAGE_KEY, val);
       const box = document.getElementById('configStatus');
-      box.className = 'status-box';
-      if (type === 'ok') box.classList.add('status-ok');
-      if (type === 'err') box.classList.add('status-err');
-      box.textContent = msg;
+      box.className = 'status-box status-ok';
+      box.textContent = 'URL opgeslagen in dit apparaat.';
     }
 
     function setConnDot(state) {
@@ -578,75 +908,301 @@
       if (state === 'err') dot.classList.add('err');
     }
 
-    function getUrl() {
-      return document.getElementById('scriptUrl').value.trim();
+    // ===== VOCHT.EXE LOGICA =====
+    function formatDatumIso(dateObj) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
     }
 
-    function saveUrl() {
-      const url = getUrl();
-      if (!url) {
-        setStatus('Vul eerst een geldige Web-app URL in.', 'err');
-        return;
-      }
-      localStorage.setItem(STORAGE_KEY, url);
-      setStatus('URL opgeslagen in dit apparaat.', 'ok');
+    function zetHuidigeDatumEnTijd() {
+      const nu = new Date();
+      document.getElementById('datum').value = formatDatumIso(nu);
+      document.getElementById('tijd').value =
+        `${String(nu.getHours()).padStart(2, '0')}:${String(nu.getMinutes()).padStart(2, '0')}`;
     }
 
-    async function testConnection() {
-      const url = getUrl();
-      if (!url) {
-        setStatus('Vul eerst een Web-app URL in.', 'err');
+    function wisselVochtTab(tabNaam) {
+      const isInvoer = tabNaam === 'invoer';
+      document.getElementById('vochtTabBtnInvoer').classList.toggle('active', isInvoer);
+      document.getElementById('vochtTabBtnGrafiek').classList.toggle('active', !isInvoer);
+      document.getElementById('vochtTabInvoer').classList.toggle('active', isInvoer);
+      document.getElementById('vochtTabGrafiek').classList.toggle('active', !isInvoer);
+      if (!isInvoer) {
+        renderGrafiekLijst();
+        laadVochtGegevens();
+      }
+    }
+
+    function kiesPeriode(periode) {
+      huidigePeriode = periode;
+      ['dag', 'week', 'maand', 'jaar'].forEach(p => {
+        const knop = document.getElementById('periode' + p.charAt(0).toUpperCase() + p.slice(1));
+        if (knop) knop.classList.toggle('active-tab-btn', p === periode);
+      });
+      renderGrafiekLijst();
+    }
+
+    function tekenStaafGrafiek(items) {
+      const canvas = document.getElementById('staafCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!items || !items.length) {
+        ctx.fillStyle = '#404040';
+        ctx.font = '14px Tahoma, sans-serif';
+        ctx.fillText('Nog geen grafiekdata in blad Vocht', 16, 40);
         return;
       }
-      saveUrl();
-      setStatus('Bezig met verbinden...', '');
+
+      const zichtbaar = items.slice(-8);
+      const maxWaarde = Math.max(1, ...zichtbaar.map(i => Math.max(Number(i.gedronken || 0), Number(i.limiet || 0))));
+      const padLeft = 14, padRight = 14, padTop = 20, padBottom = 30;
+      const plotW = w - padLeft - padRight;
+      const plotH = h - padTop - padBottom;
+      const slotW = plotW / zichtbaar.length;
+      const barW = Math.max(18, Math.min(44, slotW * 0.55));
+
+      const eersteLimiet = Number(zichtbaar[0].limiet || 0);
+      if (eersteLimiet > 0) {
+        const limietY = padTop + plotH - (eersteLimiet / maxWaarde) * plotH;
+        ctx.save();
+        ctx.strokeStyle = '#b00000';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, limietY);
+        ctx.lineTo(w - padRight, limietY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      zichtbaar.forEach((item, idx) => {
+        const ged = Number(item.gedronken || 0);
+        const lim = Number(item.limiet || 1000);
+        const barH = (ged / maxWaarde) * plotH;
+        const x = padLeft + idx * slotW + (slotW - barW) / 2;
+        const y = padTop + plotH - barH;
+
+        ctx.fillStyle = ged > lim ? '#cc0000' : (ged >= lim * 0.8 ? '#e69500' : '#008000');
+        ctx.fillRect(x, y, barW, barH);
+
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 12px Tahoma, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(ged), x + barW / 2, Math.max(13, y - 4));
+
+        ctx.fillStyle = '#404040';
+        ctx.font = '11px Tahoma, sans-serif';
+        ctx.fillText(String(item.label || '').slice(-5), x + barW / 2, h - 10);
+      });
+    }
+
+    function renderGrafiekLijst() {
+      const titels = {
+        dag: 'Gedronken vs Daglimiet (blad Vocht)',
+        week: 'Gedronken vs Weeklimiet (blad Vocht)',
+        maand: 'Gedronken vs Maandlimiet (blad Vocht)',
+        jaar: 'Gedronken vs Jaarlimiet (blad Vocht)'
+      };
+      document.getElementById('grafiekTitel').textContent = titels[huidigePeriode] || '';
+
+      const items = laatsteGrafieken[huidigePeriode] || [];
+      tekenStaafGrafiek(items);
+
+      const container = document.getElementById('grafiekLijst');
+      container.innerHTML = '';
+
+      if (!items.length) {
+        container.innerHTML = '<div style="color:#b00000;font-size:13px;">Geen grafiekdata ontvangen vanuit blad Vocht.</div>';
+        return;
+      }
+
+      items.slice().reverse().forEach(item => {
+        const gedronken = Number(item.gedronken || 0);
+        const limiet = Number(item.limiet || 1000);
+        const pct = limiet > 0 ? Math.min(100, Math.round((gedronken / limiet) * 100)) : 0;
+        const isOver = gedronken > limiet;
+        const kleur = isOver ? '#cc0000' : (gedronken >= limiet * 0.8 ? '#e69500' : '#008000');
+
+        const rij = document.createElement('div');
+        rij.className = 'grafiek-rij';
+        rij.innerHTML = `
+          <div class="grafiek-kop">
+            <span>${item.label}</span>
+            <span class="${isOver ? 'over-limiet' : ''}">${gedronken} / ${limiet} ml (${pct}%)</span>
+          </div>
+          <div class="grafiek-balk-track">
+            <div class="grafiek-balk-fill" style="width:${pct}%;background:${kleur};"></div>
+          </div>
+        `;
+        container.appendChild(rij);
+      });
+    }
+
+    async function laadVochtGegevens() {
+      const scriptUrl = getScriptUrl();
+      if (!scriptUrl) return;
+      const datum = document.getElementById('datum').value;
       try {
-        const res = await fetch(`${url}?action=ping`);
-        const data = await res.json();
-        if (data.status === 'ok') {
-          setConnDot('ok');
-          setStatus(
-            `✅ ${data.message}\nBestand: ${data.sheetName}\nTabbladen: ${data.sheets.join(', ')}`,
-            'ok'
-          );
-        } else {
-          setConnDot('err');
-          setStatus(`❌ Fout: ${data.message}`, 'err');
-        }
+        const resp = await fetch(`${scriptUrl}?action=data&datum=${encodeURIComponent(datum)}&_t=${Date.now()}`, { method: 'GET' });
+        const json = await resp.json();
+        if (!json.ok) throw new Error(json.error || 'Ophalen mislukt');
+        setConnDot('ok');
+        vulApp(json.data);
+        setVochtStatus('Gesynchroniseerd met blad Vocht.', 'ok');
       } catch (err) {
         setConnDot('err');
-        setStatus(`❌ Verbindingsfout:\n${err.message}`, 'err');
+        setVochtStatus('Fout: ' + (err.message || String(err)), 'err');
       }
     }
 
-    async function testWrite() {
-      const url = getUrl();
-      if (!url) {
-        setStatus('Vul eerst een Web-app URL in.', 'err');
+    function vulApp(data, geselecteerdProdukt, geselecteerdeHoeveelheid) {
+      updateMeter(Number(data.dagTotaal || 0), data.overMl, Number(data.dagLimiet || 1000));
+
+      if (data.grafieken) laatsteGrafieken = data.grafieken;
+      if (document.getElementById('vochtTabGrafiek').classList.contains('active')) {
+        renderGrafiekLijst();
+      }
+
+      const prodSelect = document.getElementById('produktSelect');
+      prodSelect.innerHTML = '<option value="">-- Kies een product --</option>';
+      (data.producten || []).forEach(naam => {
+        const opt = document.createElement('option');
+        opt.value = naam;
+        opt.textContent = naam;
+        prodSelect.appendChild(opt);
+      });
+      prodSelect.insertAdjacentHTML('beforeend', '<option value="__CUSTOM__">Custom product...</option>');
+      if (geselecteerdProdukt) prodSelect.value = geselecteerdProdukt;
+
+      const hoevSelect = document.getElementById('hoeveelheidSelect');
+      hoevSelect.innerHTML = '<option value="">-- Kies hoeveelheid --</option>';
+      (data.hoeveelheden || []).forEach(ml => {
+        const opt = document.createElement('option');
+        opt.value = String(ml);
+        opt.textContent = `${ml} ml`;
+        hoevSelect.appendChild(opt);
+      });
+      hoevSelect.insertAdjacentHTML('beforeend', '<option value="__CUSTOM__">Custom hoeveelheid...</option>');
+      if (geselecteerdeHoeveelheid) hoevSelect.value = String(geselecteerdeHoeveelheid);
+    }
+
+    function updateMeter(totaal, overMl, limiet) {
+      const pct = Math.min(100, Math.round((totaal / limiet) * 100));
+      const balk = document.getElementById('meterBalk');
+      const gedronkenEl = document.getElementById('gedronkenTekst');
+      const overEl = document.getElementById('overTekst');
+      const isOverLimiet = totaal > limiet;
+
+      gedronkenEl.textContent = `${totaal} / ${limiet} ml (${pct}%)`;
+      overEl.textContent = `${overMl} ml`;
+      balk.style.width = `${pct}%`;
+
+      if (isOverLimiet) {
+        balk.style.backgroundColor = '#cc0000';
+        gedronkenEl.classList.add('over-limiet');
+        overEl.classList.add('over-limiet');
+      } else {
+        gedronkenEl.classList.remove('over-limiet');
+        overEl.classList.remove('over-limiet');
+        balk.style.backgroundColor = totaal >= limiet * 0.8 ? '#e69500' : '#008000';
+      }
+    }
+
+    function bijProduktKeuze() {
+      const panel = document.getElementById('customProduktPanel');
+      if (document.getElementById('produktSelect').value === '__CUSTOM__') {
+        panel.classList.add('active');
+        document.getElementById('customProduktInput').focus();
+      } else {
+        panel.classList.remove('active');
+      }
+    }
+
+    function bijHoeveelheidKeuze() {
+      const panel = document.getElementById('customHoeveelheidPanel');
+      if (document.getElementById('hoeveelheidSelect').value === '__CUSTOM__') {
+        panel.classList.add('active');
+        document.getElementById('customHoeveelheidInput').focus();
+      } else {
+        panel.classList.remove('active');
+      }
+    }
+
+    function setVochtStatus(msg, type) {
+      const el = document.getElementById('vochtStatus');
+      el.className = 'status-box';
+      if (type === 'ok') el.classList.add('status-ok');
+      if (type === 'err') el.classList.add('status-err');
+      el.textContent = msg;
+    }
+
+    async function opslaanInvoer() {
+      const scriptUrl = getScriptUrl();
+      if (!scriptUrl) {
+        setVochtStatus('Vul eerst je URL in via Configuratie.cpl.', 'err');
         return;
       }
-      saveUrl();
-      setStatus('Testregel versturen naar Google Sheet...', '');
+
+      const btn = document.getElementById('opslaanBtn');
+      const prodSelectVal = document.getElementById('produktSelect').value;
+      const isCustomProdukt = prodSelectVal === '__CUSTOM__';
+      const produktNaam = isCustomProdukt ? document.getElementById('customProduktInput').value.trim() : prodSelectVal;
+
+      const hoevSelectVal = document.getElementById('hoeveelheidSelect').value;
+      const isCustomHoeveelheid = hoevSelectVal === '__CUSTOM__';
+      const hoeveelheidWaarde = isCustomHoeveelheid ? document.getElementById('customHoeveelheidInput').value : hoevSelectVal;
+
+      const payload = {
+        datum: document.getElementById('datum').value,
+        tijd: document.getElementById('tijd').value,
+        isCustomProdukt: isCustomProdukt,
+        produkt: produktNaam,
+        opslaanProdukt: document.getElementById('opslaanProduktCheck').checked,
+        isCustomHoeveelheid: isCustomHoeveelheid,
+        hoeveelheid: hoeveelheidWaarde,
+        opslaanHoeveelheid: document.getElementById('opslaanHoeveelheidCheck').checked
+      };
+
+      if (!payload.produkt) {
+        setVochtStatus('Kies een product of vul een custom productnaam in.', 'err');
+        return;
+      }
+      if (!payload.hoeveelheid || Number(payload.hoeveelheid) <= 0) {
+        setVochtStatus('Kies een hoeveelheid of vul een geldig aantal ml in.', 'err');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Bezig met opslaan...';
+
       try {
-        const res = await fetch(url, {
+        const resp = await fetch(scriptUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'test_write',
-            message: 'Test vanuit L. Wagt Systems (Windows 2000)'
-          })
+          body: JSON.stringify(payload)
         });
-        const data = await res.json();
-        if (data.status === 'ok') {
-          setConnDot('ok');
-          setStatus(`✅ ${data.message}\nTijdstip: ${data.datum} ${data.tijd}`, 'ok');
-        } else {
-          setConnDot('err');
-          setStatus(`❌ Fout: ${data.message}`, 'err');
-        }
+        const json = await resp.json();
+        if (!json.ok) throw new Error(json.error || 'Opslaan mislukt');
+
+        const res = json.result;
+        setConnDot('ok');
+        setVochtStatus(`Opgeslagen in blad Vocht (rij ${res.rij}): ${res.produkt} — ${res.hoeveelheid} ml.`, 'ok');
+
+        vulApp(res.popupData, res.produkt, res.hoeveelheid);
+        document.getElementById('customProduktPanel').classList.remove('active');
+        document.getElementById('customProduktInput').value = '';
+        document.getElementById('customHoeveelheidPanel').classList.remove('active');
+        document.getElementById('customHoeveelheidInput').value = '';
+        zetHuidigeDatumEnTijd();
       } catch (err) {
         setConnDot('err');
-        setStatus(`❌ Fout bij schrijven:\n${err.message}`, 'err');
+        setVochtStatus('Fout: ' + (err.message || String(err)), 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Opslaan in Vocht';
       }
     }
   </script>
