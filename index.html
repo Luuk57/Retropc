@@ -305,7 +305,7 @@
       display: block;
     }
 
-    /* ===== VOCHT METER & GRAFIEK ===== */
+    /* ===== VOCHT METER, GRAFIEK & OVERZICHT ===== */
     .meter-top, .meter-bottom {
       display: flex;
       justify-content: space-between;
@@ -424,6 +424,44 @@
     .grafiek-balk-fill {
       height: 100%;
       width: 0%;
+    }
+
+    .grid-wrap {
+      background: #ffffff;
+      border-top: 2px solid var(--w2k-dark-shadow);
+      border-left: 2px solid var(--w2k-dark-shadow);
+      border-right: 2px solid var(--w2k-highlight);
+      border-bottom: 2px solid var(--w2k-highlight);
+      max-height: 310px;
+      overflow-y: auto;
+    }
+    .w2k-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .w2k-table th {
+      position: sticky;
+      top: 0;
+      background: var(--w2k-face);
+      color: #000000;
+      text-align: left;
+      padding: 6px 8px;
+      border-right: 1px solid var(--w2k-shadow);
+      border-bottom: 2px solid var(--w2k-dark-shadow);
+    }
+    .w2k-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #d4d0c8;
+    }
+    .w2k-table tr:first-child td {
+      background: #e6f0ff;
+      font-weight: bold;
+    }
+    .w2k-table td.num {
+      text-align: right;
+      font-weight: bold;
+      white-space: nowrap;
     }
 
     /* ===== STARTMENU ===== */
@@ -621,6 +659,7 @@
     <div class="w2k-body">
       <div class="w2k-tabs">
         <button type="button" id="vochtTabBtnInvoer" class="w2k-tab-btn active" onclick="wisselVochtTab('invoer')">Invoer</button>
+        <button type="button" id="vochtTabBtnOverzicht" class="w2k-tab-btn" onclick="wisselVochtTab('overzicht')">Overzicht</button>
         <button type="button" id="vochtTabBtnGrafiek" class="w2k-tab-btn" onclick="wisselVochtTab('grafiek')">Grafiek</button>
       </div>
 
@@ -690,6 +729,29 @@
         </div>
 
         <div id="vochtStatus" class="status-box">Gereed.</div>
+      </div>
+
+      <!-- TAB: OVERZICHT (LAATSTE INNAMES BOVENAAN) -->
+      <div id="vochtTabOverzicht" class="w2k-tab-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+          <strong style="font-size:14px;">Laatste innames bovenaan (blad Vocht)</strong>
+          <button type="button" class="w2k-btn" style="padding:4px 10px;font-size:13px;" onclick="laadVochtGegevens()">↻ Ververs</button>
+        </div>
+
+        <div class="grid-wrap">
+          <table class="w2k-table">
+            <thead>
+              <tr>
+                <th>Datum / Tijd</th>
+                <th>Produkt</th>
+                <th style="text-align:right;">ml</th>
+              </tr>
+            </thead>
+            <tbody id="overzichtBody">
+              <tr><td colspan="3">Nog geen innames geladen.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <!-- TAB: GRAFIEK -->
@@ -790,8 +852,8 @@
     let topZ = 10;
     let huidigePeriode = 'dag';
     let laatsteGrafieken = { dag: [], week: [], maand: [], jaar: [] };
+    let laatsteInnames = [];
 
-    // ===== INITIALISATIE =====
     window.addEventListener('DOMContentLoaded', () => {
       updateClock();
       setInterval(updateClock, 1000);
@@ -801,12 +863,10 @@
       document.addEventListener('fullscreenchange', updateFullscreenButton);
       document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
 
-      // Open Vocht.exe direct en haal data op
       openWindow('win-vocht');
       laadVochtGegevens();
     });
 
-    // ===== VOLLEDIG SCHERM =====
     function isFullscreen() {
       return !!(document.fullscreenElement || document.webkitFullscreenElement);
     }
@@ -833,7 +893,6 @@
       }
     }
 
-    // ===== KLOK & STARTMENU =====
     function updateClock() {
       const now = new Date();
       document.getElementById('clock').textContent =
@@ -852,7 +911,6 @@
       document.getElementById('start-btn').classList.remove('active');
     }
 
-    // ===== VENSTERBEHEER =====
     function openWindow(id) {
       const win = document.getElementById(id);
       if (!win) return;
@@ -888,7 +946,6 @@
       });
     }
 
-    // ===== URL CONFIGURATIE =====
     function getScriptUrl() {
       return (localStorage.getItem(URL_STORAGE_KEY) || STANDAARD_VOCHT_URL || '').trim();
     }
@@ -908,7 +965,6 @@
       if (state === 'err') dot.classList.add('err');
     }
 
-    // ===== VOCHT.EXE LOGICA =====
     function formatDatumIso(dateObj) {
       return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
     }
@@ -921,15 +977,56 @@
     }
 
     function wisselVochtTab(tabNaam) {
-      const isInvoer = tabNaam === 'invoer';
-      document.getElementById('vochtTabBtnInvoer').classList.toggle('active', isInvoer);
-      document.getElementById('vochtTabBtnGrafiek').classList.toggle('active', !isInvoer);
-      document.getElementById('vochtTabInvoer').classList.toggle('active', isInvoer);
-      document.getElementById('vochtTabGrafiek').classList.toggle('active', !isInvoer);
-      if (!isInvoer) {
+      document.getElementById('vochtTabBtnInvoer').classList.toggle('active', tabNaam === 'invoer');
+      document.getElementById('vochtTabBtnOverzicht').classList.toggle('active', tabNaam === 'overzicht');
+      document.getElementById('vochtTabBtnGrafiek').classList.toggle('active', tabNaam === 'grafiek');
+
+      document.getElementById('vochtTabInvoer').classList.toggle('active', tabNaam === 'invoer');
+      document.getElementById('vochtTabOverzicht').classList.toggle('active', tabNaam === 'overzicht');
+      document.getElementById('vochtTabGrafiek').classList.toggle('active', tabNaam === 'grafiek');
+
+      if (tabNaam === 'overzicht') {
+        renderOverzichtTabel();
+        laadVochtGegevens();
+      } else if (tabNaam === 'grafiek') {
         renderGrafiekLijst();
         laadVochtGegevens();
       }
+    }
+
+    function normaalInnames(data) {
+      if (!data) return [];
+      const bron = data.laatsteInnames || data.innames || data.regels || data.log || [];
+      if (!Array.isArray(bron)) return [];
+      return bron.map(r => ({
+        datumTijd: r.datumTijd || [r.datum, r.tijd].filter(Boolean).join(' ') || '-',
+        produkt: r.produkt || r.product || '-',
+        hoeveelheid: Number(r.hoeveelheid ?? r.ml ?? 0)
+      }));
+    }
+
+    function renderOverzichtTabel() {
+      const tbody = document.getElementById('overzichtBody');
+      if (!tbody) return;
+      if (!laatsteInnames.length) {
+        tbody.innerHTML = '<tr><td colspan="3">Geen recente innames ontvangen uit blad Vocht.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = laatsteInnames.map(item => `
+        <tr>
+          <td>${escapeHtml(String(item.datumTijd))}</td>
+          <td>${escapeHtml(String(item.produkt))}</td>
+          <td class="num">${item.hoeveelheid} ml</td>
+        </tr>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function kiesPeriode(periode) {
@@ -1061,6 +1158,14 @@
     function vulApp(data, geselecteerdProdukt, geselecteerdeHoeveelheid) {
       updateMeter(Number(data.dagTotaal || 0), data.overMl, Number(data.dagLimiet || 1000));
 
+      const nieuweInnames = normaalInnames(data);
+      if (nieuweInnames.length) {
+        laatsteInnames = nieuweInnames;
+      }
+      if (document.getElementById('vochtTabOverzicht').classList.contains('active')) {
+        renderOverzichtTabel();
+      }
+
       if (data.grafieken) laatsteGrafieken = data.grafieken;
       if (document.getElementById('vochtTabGrafiek').classList.contains('active')) {
         renderGrafiekLijst();
@@ -1155,9 +1260,12 @@
       const isCustomHoeveelheid = hoevSelectVal === '__CUSTOM__';
       const hoeveelheidWaarde = isCustomHoeveelheid ? document.getElementById('customHoeveelheidInput').value : hoevSelectVal;
 
+      const ingevoerdeDatum = document.getElementById('datum').value;
+      const ingevoerdeTijd = document.getElementById('tijd').value;
+
       const payload = {
-        datum: document.getElementById('datum').value,
-        tijd: document.getElementById('tijd').value,
+        datum: ingevoerdeDatum,
+        tijd: ingevoerdeTijd,
         isCustomProdukt: isCustomProdukt,
         produkt: produktNaam,
         opslaanProdukt: document.getElementById('opslaanProduktCheck').checked,
@@ -1191,7 +1299,19 @@
         setConnDot('ok');
         setVochtStatus(`Opgeslagen in blad Vocht (rij ${res.rij}): ${res.produkt} — ${res.hoeveelheid} ml.`, 'ok');
 
+        // Direct bovenaan in Overzicht zetten als de backend geen eigen lijst meestuurt
+        laatsteInnames = [
+          {
+            datumTijd: `${ingevoerdeDatum} ${ingevoerdeTijd}`.trim(),
+            produkt: res.produkt,
+            hoeveelheid: Number(res.hoeveelheid || 0)
+          },
+          ...laatsteInnames
+        ].slice(0, 25);
+
         vulApp(res.popupData, res.produkt, res.hoeveelheid);
+        renderOverzichtTabel();
+
         document.getElementById('customProduktPanel').classList.remove('active');
         document.getElementById('customProduktInput').value = '';
         document.getElementById('customHoeveelheidPanel').classList.remove('active');
