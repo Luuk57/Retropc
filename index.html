@@ -1,274 +1,654 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#090d16">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="./manifest.webmanifest">
-<title>Locater — Kies modus</title>
-<style>
-  :root {
-    --bg: #090d16;
-    --card: #121b2f;
-    --card-hover: #1a2742;
-    --border: rgba(148, 163, 184, 0.2);
-    --fg: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --ok: #22c55e;
-    --radius: 22px;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>L. Wagt Systems - Windows 2000</title>
+  <style>
+    :root {
+      --w2k-bg: #3a6ea5;
+      --w2k-face: #d4d0c8;
+      --w2k-highlight: #ffffff;
+      --w2k-shadow: #808080;
+      --w2k-dark-shadow: #404040;
+      --w2k-title-active-1: #0a246a;
+      --w2k-title-active-2: #a6caf0;
+      --w2k-title-inactive-1: #808080;
+      --w2k-title-inactive-2: #c0c0c0;
+      --w2k-text: #000000;
+      --w2k-ok: #008000;
+      --w2k-err: #b00000;
+    }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    min-height: 100vh;
-    background: radial-gradient(circle at top, #13203d 0%, var(--bg) 60%);
-    color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px 18px;
-  }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  .wrap {
-    width: 100%;
-    max-width: 720px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--w2k-bg);
+      font-family: Tahoma, "MS Sans Serif", Arial, sans-serif;
+      font-size: 15px;
+      color: var(--w2k-text);
+      user-select: none;
+    }
 
-  header {
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
+    /* ===== BUREAUBLAD ===== */
+    #desktop {
+      position: relative;
+      width: 100%;
+      height: calc(100% - 42px);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 16px;
+    }
 
-  .badge {
-    align-self: center;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    color: var(--accent);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
+    .desktop-icon {
+      width: 96px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 1px 1px 2px #000000;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
 
-  .dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 10px var(--ok);
-  }
+    .desktop-icon:active,
+    .desktop-icon:focus {
+      background: rgba(10, 36, 106, 0.45);
+      border: 1px dotted #ffffff;
+      outline: none;
+    }
 
-  h1 {
-    font-size: clamp(1.8rem, 4vw, 2.5rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-  }
+    .desktop-icon .icon-box {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 6px;
+      background: var(--w2k-face);
+      border-top: 2px solid var(--w2k-highlight);
+      border-left: 2px solid var(--w2k-highlight);
+      border-right: 2px solid var(--w2k-dark-shadow);
+      border-bottom: 2px solid var(--w2k-dark-shadow);
+    }
 
-  header p {
-    color: var(--muted);
-    font-size: 0.98rem;
-  }
+    .desktop-icon span {
+      font-size: 14px;
+      line-height: 1.2;
+      word-break: break-word;
+    }
 
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-  }
+    /* ===== WINDOWS 2000 VENSTERS ===== */
+    .w2k-window {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94vw, 520px);
+      max-height: calc(100% - 36px);
+      display: none;
+      flex-direction: column;
+      background: var(--w2k-face);
+      border-top: 2px solid var(--w2k-highlight);
+      border-left: 2px solid var(--w2k-highlight);
+      border-right: 2px solid var(--w2k-dark-shadow);
+      border-bottom: 2px solid var(--w2k-dark-shadow);
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+      z-index: 10;
+    }
 
-  .choice {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 18px;
-    text-decoration: none;
-    color: var(--fg);
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
-    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
-    cursor: pointer;
-  }
+    .w2k-window.open {
+      display: flex;
+    }
 
-  .choice:hover {
-    transform: translateY(-3px);
-    background: var(--card-hover);
-    border-color: var(--accent);
-  }
+    .w2k-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+      background: linear-gradient(90deg, var(--w2k-title-active-1), var(--w2k-title-active-2));
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: move;
+    }
 
-  .choice:active { transform: scale(0.99); }
+    .w2k-titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-  .icon-box {
-    width: 52px; height: 52px;
-    border-radius: 16px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.4rem;
-    font-weight: 800;
-    color: #090d16;
-  }
+    .w2k-win-controls {
+      display: flex;
+      gap: 4px;
+    }
 
-  .icon-rx { background: linear-gradient(135deg, #38bdf8, #818cf8); }
-  .icon-tx { background: linear-gradient(135deg, #22c55e, #38bdf8); }
+    .w2k-ctrl-btn {
+      width: 26px;
+      height: 24px;
+      background: var(--w2k-face);
+      color: #000000;
+      font-weight: bold;
+      font-size: 14px;
+      line-height: 1;
+      border-top: 2px solid var(--w2k-highlight);
+      border-left: 2px solid var(--w2k-highlight);
+      border-right: 2px solid var(--w2k-dark-shadow);
+      border-bottom: 2px solid var(--w2k-dark-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
 
-  .choice h2 {
-    font-size: 1.35rem;
-    font-weight: 800;
-    margin-bottom: 6px;
-  }
+    .w2k-ctrl-btn:active {
+      border-top: 2px solid var(--w2k-dark-shadow);
+      border-left: 2px solid var(--w2k-dark-shadow);
+      border-right: 2px solid var(--w2k-highlight);
+      border-bottom: 2px solid var(--w2k-highlight);
+    }
 
-  .choice p {
-    color: var(--muted);
-    font-size: 0.92rem;
-    line-height: 1.45;
-  }
+    .w2k-body {
+      padding: 14px;
+      overflow-y: auto;
+      user-select: text;
+    }
 
-  .cta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.05);
-    font-weight: 700;
-    font-size: 0.92rem;
-    color: var(--accent);
-  }
+    fieldset {
+      border: 1px solid var(--w2k-shadow);
+      box-shadow: inset 1px 1px 0 var(--w2k-highlight);
+      padding: 12px;
+      margin: 0 0 12px 0;
+    }
 
-  .footer-bar {
-    background: rgba(18, 27, 47, 0.72);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 14px 18px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.86rem;
-    color: var(--muted);
-  }
+    legend {
+      padding: 0 6px;
+      font-weight: bold;
+    }
 
-  .toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    color: var(--fg);
-    font-weight: 600;
-  }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
 
-  .btn-reset {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    padding: 7px 12px;
-    border-radius: 10px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .btn-reset:hover { color: var(--fg); border-color: var(--accent); }
-</style>
+    input[type="text"],
+    input[type="url"] {
+      width: 100%;
+      padding: 8px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 15px;
+      background: #ffffff;
+      color: #000000;
+      border-top: 2px solid var(--w2k-dark-shadow);
+      border-left: 2px solid var(--w2k-dark-shadow);
+      border-right: 2px solid var(--w2k-highlight);
+      border-bottom: 2px solid var(--w2k-highlight);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .w2k-btn {
+      padding: 9px 14px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 15px;
+      font-weight: bold;
+      background: var(--w2k-face);
+      color: #000000;
+      border-top: 2px solid var(--w2k-highlight);
+      border-left: 2px solid var(--w2k-highlight);
+      border-right: 2px solid var(--w2k-dark-shadow);
+      border-bottom: 2px solid var(--w2k-dark-shadow);
+      cursor: pointer;
+    }
+
+    .w2k-btn:active {
+      border-top: 2px solid var(--w2k-dark-shadow);
+      border-left: 2px solid var(--w2k-dark-shadow);
+      border-right: 2px solid var(--w2k-highlight);
+      border-bottom: 2px solid var(--w2k-highlight);
+    }
+
+    .status-box {
+      margin-top: 10px;
+      padding: 10px;
+      background: #ffffff;
+      border-top: 2px solid var(--w2k-dark-shadow);
+      border-left: 2px solid var(--w2k-dark-shadow);
+      border-right: 2px solid var(--w2k-highlight);
+      border-bottom: 2px solid var(--w2k-highlight);
+      font-family: "Courier New", monospace;
+      font-size: 14px;
+      min-height: 44px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .status-ok { color: var(--w2k-ok); font-weight: bold; }
+    .status-err { color: var(--w2k-err); font-weight: bold; }
+
+    /* ===== STARTMENU ===== */
+    #start-menu {
+      position: fixed;
+      bottom: 42px;
+      left: 0;
+      width: 240px;
+      display: none;
+      background: var(--w2k-face);
+      border-top: 2px solid var(--w2k-highlight);
+      border-left: 2px solid var(--w2k-highlight);
+      border-right: 2px solid var(--w2k-dark-shadow);
+      border-bottom: 2px solid var(--w2k-dark-shadow);
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.45);
+      z-index: 100;
+    }
+
+    #start-menu.open {
+      display: flex;
+    }
+
+    .start-sidebar {
+      width: 30px;
+      background: linear-gradient(180deg, #0a246a 0%, #3a6ea5 100%);
+      color: #ffffff;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-weight: bold;
+      font-size: 16px;
+      letter-spacing: 1px;
+      padding: 10px 4px;
+      display: flex;
+      align-items: center;
+    }
+
+    .start-items {
+      flex: 1;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .start-item {
+      padding: 10px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .start-item:hover,
+    .start-item:active {
+      background: #0a246a;
+      color: #ffffff;
+    }
+
+    .start-sep {
+      height: 1px;
+      background: var(--w2k-shadow);
+      border-bottom: 1px solid var(--w2k-highlight);
+      margin: 4px 2px;
+    }
+
+    /* ===== TAAKBALK ===== */
+    #taskbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 42px;
+      background: var(--w2k-face);
+      border-top: 2px solid var(--w2k-highlight);
+      display: flex;
+      align-items: center;
+      padding: 3px 4px;
+      gap: 6px;
+      z-index: 99;
+    }
+
+    #start-btn {
+      height: 34px;
+      padding: 0 12px;
+      font-weight: bold;
+      font-size: 15px;
+      background: var(--w2k-face);
+      border-top: 2px solid var(--w2k-highlight);
+      border-left: 2px solid var(--w2k-highlight);
+      border-right: 2px solid var(--w2k-dark-shadow);
+      border-bottom: 2px solid var(--w2k-dark-shadow);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    #start-btn.active {
+      border-top: 2px solid var(--w2k-dark-shadow);
+      border-left: 2px solid var(--w2k-dark-shadow);
+      border-right: 2px solid var(--w2k-highlight);
+      border-bottom: 2px solid var(--w2k-highlight);
+    }
+
+    #taskbar-tasks {
+      flex: 1;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .task-btn {
+      height: 32px;
+      padding: 0 10px;
+      background: var(--w2k-face);
+      border-top: 2px solid var(--w2k-dark-shadow);
+      border-left: 2px solid var(--w2k-dark-shadow);
+      border-right: 2px solid var(--w2k-highlight);
+      border-bottom: 2px solid var(--w2k-highlight);
+      font-size: 14px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #tray {
+      height: 32px;
+      padding: 0 10px;
+      border-top: 1px solid var(--w2k-shadow);
+      border-left: 1px solid var(--w2k-shadow);
+      border-right: 1px solid var(--w2k-highlight);
+      border-bottom: 1px solid var(--w2k-highlight);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .conn-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #999999;
+      display: inline-block;
+    }
+    .conn-dot.ok { background: #00aa00; }
+    .conn-dot.err { background: #cc0000; }
+  </style>
 </head>
 <body>
 
-<div class="wrap">
-  <header>
-    <div class="badge"><span class="dot"></span> Locater Hub</div>
-    <h1>Kies apparaatmodus</h1>
-    <p>Selecteer hoe dit apparaat wordt gebruikt binnen jouw Firebase-netwerk.</p>
-  </header>
+  <!-- ===== BUREAUBLAD ===== -->
+  <div id="desktop" onclick="closeStartMenu()">
+    <div class="desktop-icon" onclick="openWindow('win-config')">
+      <div class="icon-box">⚙️</div>
+      <span>Configuratie.cpl</span>
+    </div>
 
-  <main class="grid">
-    <a class="choice" href="./locater-ontvanger.html" onclick="rememberRole('receiver')">
-      <div>
-        <div class="icon-box icon-rx">RX</div>
-        <h2 style="margin-top:14px;">Ontvanger</h2>
-        <p>Voor de <strong>tablet</strong>. Bekijkt meerdere telefoons tegelijk op de kaart met hun tag, status en snelheid.</p>
-      </div>
-      <div class="cta"><span>Open Ontvanger</span><span>&rarr;</span></div>
-    </a>
-
-    <a class="choice" href="./locater-zender.html" onclick="rememberRole('sender')">
-      <div>
-        <div class="icon-box icon-tx">TX</div>
-        <h2 style="margin-top:14px;">Zender</h2>
-        <p>Voor de <strong>telefoon</strong>. Stuurt live GPS-locatie met eigen tag en kleur naar de ontvanger.</p>
-      </div>
-      <div class="cta"><span>Open Zender</span><span>&rarr;</span></div>
-    </a>
-  </main>
-
-  <div class="footer-bar">
-    <label class="toggle">
-      <input type="checkbox" id="autoRedirect">
-      <span>Laatste keuze automatisch openen</span>
-    </label>
-    <div style="display:flex; align-items:center; gap:10px;">
-      <span id="savedRole">Geen keuze opgeslagen</span>
-      <button class="btn-reset" onclick="clearRole()">Wis</button>
+    <div class="desktop-icon" onclick="openWindow('win-about')">
+      <div class="icon-box">💻</div>
+      <span>L. Wagt Systems</span>
     </div>
   </div>
-</div>
 
-<script>
-  const ROLE_KEY = "locater_role";
-  const AUTO_KEY = "locater_auto_redirect";
-  const ROUTES = {
-    receiver: "./locater-ontvanger.html",
-    sender: "./locater-zender.html"
-  };
+  <!-- ===== VENSTER: CONFIGURATIE.CPL ===== -->
+  <div id="win-config" class="w2k-window" onclick="focusWindow('win-config')">
+    <div class="w2k-titlebar">
+      <div class="w2k-titlebar-left">⚙️ Configuratie.cpl - Google Sheets</div>
+      <div class="w2k-win-controls">
+        <button class="w2k-ctrl-btn" onclick="closeWindow('win-config', event)">✕</button>
+      </div>
+    </div>
+    <div class="w2k-body">
+      <fieldset>
+        <legend>Google Apps Script Web-app URL</legend>
+        <label for="scriptUrl">Plak hier jouw /exec URL:</label>
+        <input type="url" id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        <div class="btn-row">
+          <button class="w2k-btn" onclick="saveUrl()">💾 Opslaan</button>
+          <button class="w2k-btn" onclick="testConnection()">🔌 Test verbinding (GET)</button>
+          <button class="w2k-btn" onclick="testWrite()">✍️ Test rij schrijven (POST)</button>
+        </div>
+      </fieldset>
 
-  const autoCheckbox = document.getElementById("autoRedirect");
-  const savedRoleEl = document.getElementById("savedRole");
+      <label>Systeemlog / Status:</label>
+      <div id="configStatus" class="status-box">Wacht op actie...</div>
+    </div>
+  </div>
 
-  function updateUi() {
-    const role = localStorage.getItem(ROLE_KEY);
-    const auto = localStorage.getItem(AUTO_KEY) === "1";
-    autoCheckbox.checked = auto;
+  <!-- ===== VENSTER: OVER / SYSTEEMINFO ===== -->
+  <div id="win-about" class="w2k-window" onclick="focusWindow('win-about')">
+    <div class="w2k-titlebar">
+      <div class="w2k-titlebar-left">💻 L. Wagt Systems - Over</div>
+      <div class="w2k-win-controls">
+        <button class="w2k-ctrl-btn" onclick="closeWindow('win-about', event)">✕</button>
+      </div>
+    </div>
+    <div class="w2k-body">
+      <fieldset>
+        <legend>Systeeminformatie</legend>
+        <p style="margin: 4px 0;"><strong>Systeem:</strong> L. Wagt Systems (Windows 2000 Web-Edition)</p>
+        <p style="margin: 4px 0;"><strong>Database:</strong> Google Sheets via Apps Script</p>
+        <p style="margin: 4px 0;"><strong>Hosting:</strong> GitHub Pages (1 HTML-bestand)</p>
+        <p style="margin: 4px 0;"><strong>Versie:</strong> 1.0 (Basis + Configuratie.cpl)</p>
+      </fieldset>
+      <div class="btn-row">
+        <button class="w2k-btn" onclick="closeWindow('win-about', event)">OK</button>
+      </div>
+    </div>
+  </div>
 
-    if (role === "receiver") savedRoleEl.textContent = "Laatst: Ontvanger";
-    else if (role === "sender") savedRoleEl.textContent = "Laatst: Zender";
-    else savedRoleEl.textContent = "Geen keuze opgeslagen";
-  }
+  <!-- ===== STARTMENU ===== -->
+  <div id="start-menu">
+    <div class="start-sidebar">L. Wagt 2000</div>
+    <div class="start-items">
+      <div class="start-item" onclick="openWindow('win-config'); closeStartMenu();">⚙️ Configuratie.cpl</div>
+      <div class="start-item" onclick="openWindow('win-about'); closeStartMenu();">💻 Systeeminfo</div>
+      <div class="start-sep"></div>
+      <div class="start-item" onclick="location.reload();">🔄 Opnieuw opstarten</div>
+    </div>
+  </div>
 
-  function rememberRole(role) {
-    localStorage.setItem(ROLE_KEY, role);
-  }
+  <!-- ===== TAAKBALK ===== -->
+  <div id="taskbar">
+    <button id="start-btn" onclick="toggleStartMenu(event)">🪟 Start</button>
+    <div id="taskbar-tasks"></div>
+    <div id="tray">
+      <span id="connDot" class="conn-dot" title="Google Sheets status"></span>
+      <span id="clock">00:00</span>
+    </div>
+  </div>
 
-  function clearRole() {
-    localStorage.removeItem(ROLE_KEY);
-    localStorage.removeItem(AUTO_KEY);
-    updateUi();
-  }
+  <script>
+    const STORAGE_KEY = 'lwagt_w2k_script_url';
+    let topZ = 10;
 
-  autoCheckbox.addEventListener("change", () => {
-    localStorage.setItem(AUTO_KEY, autoCheckbox.checked ? "1" : "0");
-  });
+    // ===== INITIALISATIE =====
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 1000);
 
-  // Als auto-doorsturing aanstaat en ?menu=1 niet in de URL staat, direct doorsturen
-  const params = new URLSearchParams(window.location.search);
-  const role = localStorage.getItem(ROLE_KEY);
-  const auto = localStorage.getItem(AUTO_KEY) === "1";
+      const savedUrl = localStorage.getItem(STORAGE_KEY) || '';
+      if (savedUrl) {
+        document.getElementById('scriptUrl').value = savedUrl;
+        setStatus('Opgeslagen URL geladen. Klik op "Test verbinding".', '');
+      }
 
-  if (auto && role && ROUTES[role] && params.get("menu") !== "1") {
-    window.location.replace(ROUTES[role]);
-  } else {
-    updateUi();
-  }
-</script>
+      // Open Configuratie direct bij eerste gebruik
+      if (!savedUrl) {
+        openWindow('win-config');
+      }
+    });
+
+    // ===== KLOK =====
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clock').textContent = `${hh}:${mm}`;
+    }
+
+    // ===== STARTMENU =====
+    function toggleStartMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('start-menu');
+      const btn = document.getElementById('start-btn');
+      const isOpen = menu.classList.toggle('open');
+      btn.classList.toggle('active', isOpen);
+    }
+
+    function closeStartMenu() {
+      document.getElementById('start-menu').classList.remove('open');
+      document.getElementById('start-btn').classList.remove('active');
+    }
+
+    // ===== VENSTERBEHEER =====
+    function openWindow(id) {
+      const win = document.getElementById(id);
+      if (!win) return;
+      win.classList.add('open');
+      focusWindow(id);
+      renderTaskbar();
+    }
+
+    function closeWindow(id, e) {
+      if (e) e.stopPropagation();
+      const win = document.getElementById(id);
+      if (!win) return;
+      win.classList.remove('open');
+      renderTaskbar();
+    }
+
+    function focusWindow(id) {
+      const win = document.getElementById(id);
+      if (!win) return;
+      topZ += 1;
+      win.style.zIndex = topZ;
+    }
+
+    function renderTaskbar() {
+      const container = document.getElementById('taskbar-tasks');
+      container.innerHTML = '';
+      const openWins = document.querySelectorAll('.w2k-window.open');
+      openWins.forEach(win => {
+        const btn = document.createElement('button');
+        btn.className = 'task-btn';
+        btn.textContent = win.querySelector('.w2k-titlebar-left').textContent;
+        btn.onclick = () => focusWindow(win.id);
+        container.appendChild(btn);
+      });
+    }
+
+    // ===== CONFIGURATIE & GOOGLE SHEETS TEST =====
+    function setStatus(msg, type) {
+      const box = document.getElementById('configStatus');
+      box.className = 'status-box';
+      if (type === 'ok') box.classList.add('status-ok');
+      if (type === 'err') box.classList.add('status-err');
+      box.textContent = msg;
+    }
+
+    function setConnDot(state) {
+      const dot = document.getElementById('connDot');
+      dot.className = 'conn-dot';
+      if (state === 'ok') dot.classList.add('ok');
+      if (state === 'err') dot.classList.add('err');
+    }
+
+    function getUrl() {
+      return document.getElementById('scriptUrl').value.trim();
+    }
+
+    function saveUrl() {
+      const url = getUrl();
+      if (!url) {
+        setStatus('Vul eerst een geldige Web-app URL in.', 'err');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, url);
+      setStatus('URL opgeslagen in dit apparaat.', 'ok');
+    }
+
+    async function testConnection() {
+      const url = getUrl();
+      if (!url) {
+        setStatus('Vul eerst een Web-app URL in.', 'err');
+        return;
+      }
+      saveUrl();
+      setStatus('Bezig met verbinden...', '');
+      try {
+        const res = await fetch(`${url}?action=ping`);
+        const data = await res.json();
+        if (data.status === 'ok') {
+          setConnDot('ok');
+          setStatus(
+            `✅ ${data.message}\nBestand: ${data.sheetName}\nTabbladen: ${data.sheets.join(', ')}`,
+            'ok'
+          );
+        } else {
+          setConnDot('err');
+          setStatus(`❌ Fout: ${data.message}`, 'err');
+        }
+      } catch (err) {
+        setConnDot('err');
+        setStatus(`❌ Verbindingsfout:\n${err.message}`, 'err');
+      }
+    }
+
+    async function testWrite() {
+      const url = getUrl();
+      if (!url) {
+        setStatus('Vul eerst een Web-app URL in.', 'err');
+        return;
+      }
+      saveUrl();
+      setStatus('Testregel versturen naar Google Sheet...', '');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'test_write',
+            message: 'Test vanuit L. Wagt Systems (Windows 2000)'
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          setConnDot('ok');
+          setStatus(`✅ ${data.message}\nTijdstip: ${data.datum} ${data.tijd}`, 'ok');
+        } else {
+          setConnDot('err');
+          setStatus(`❌ Fout: ${data.message}`, 'err');
+        }
+      } catch (err) {
+        setConnDot('err');
+        setStatus(`❌ Fout bij schrijven:\n${err.message}`, 'err');
+      }
+    }
+  </script>
 </body>
 </html>
